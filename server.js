@@ -18,6 +18,7 @@ import { scan, rank } from './lib/scanner.js';
 import { review, rankReviews, exitLevels } from './lib/strategy.js';
 import { scenarioTable } from './lib/research.js';
 import { NIFTY50, trailingReturn, momentumBacktest } from './lib/trends.js';
+import * as opt from './lib/options.js';
 import { alertState, diffAlerts } from './lib/alerts.js';
 import * as csv from './lib/csv.js';
 
@@ -182,6 +183,63 @@ async function trendsFor(q) {
   return { months, top: TREND_TOP, rows, ...momentumBacktest(histories, { lookback: days, hold: days, top: TREND_TOP }), at: Date.now() };
 }
 
+// ---- options practice (virtual money only; no real orders are ever sent) ----
+const NIFTY = '^NSEI', VIX = '^INDIAVIX';
+const expiryMs = (date) => Date.parse(`${date}T10:00:00Z`); // 15:30 India time
+// The next four Tuesdays (Nifty's weekly expiry day), as YYYY-MM-DD in India time.
+function expiries(now = Date.now()) {
+  const out = [];
+  for (let d = 0; out.length < 4; d++) {
+    const day = new Date(now + 5.5 * 36e5 + d * 864e5); // shifted so UTC fields read as India time
+    const date = day.toISOString().slice(0, 10);
+    if (day.getUTCDay() === 2 && expiryMs(date) > now) out.push(date);
+  }
+  return out;
+}
+const account = () => store.get('paper') || opt.newAccount();
+async function niftyNow() {
+  const [n, v] = await Promise.all([market.getStock(NIFTY, config()), market.getStock(VIX, config())]);
+  if (n.error) throw new Error(n.error);
+  if (v.error) throw new Error(`India VIX: ${v.error}`);
+  return { quote: n.quote, spot: n.quote.price, vix: v.quote.price, vol: v.quote.price / 100 };
+}
+async function optionsFor(q) {
+  const dates = expiries();
+  const expiry = dates.includes(q.get('expiry')) ? q.get('expiry') : dates[0];
+  const [{ quote, spot, vix, vol }, bars] = await Promise.all([niftyNow(), market.intraday(NIFTY)]);
+  const now = Date.now();
+  const price = (type, strike, exp) => opt.premium(type, spot, strike, expiryMs(exp) - now, vol);
+  const sig = opt.chartSignal(bars.map((b) => b.c));
+  const mid = opt.atm(spot);
+  const strikes = Array.from({ length: 11 }, (_, i) => mid + (i - 5) * opt.STEP).map((strike) => ({ strike, ce: price('CE', strike, expiry), pe: price('PE', strike, expiry) }));
+  return {
+    quote, spot, vix, expiry, expiries: dates, atm: mid, lot: opt.LOT, strikes,
+    bars: bars.map((b, i) => ({ t: b.t, c: b.c, fast: sig.fast[i] ?? null, slow: sig.slow[i] ?? null })),
+    signal: { side: sig.side, reason: sig.reason, marks: sig.marks.map((m) => ({ ...m, t: bars[m.index].t })) },
+    account: opt.mark(account(), (p) => price(p.type, p.strike, p.expiry)),
+    at: now,
+  };
+}
+// The fill price is always worked out here from the live Nifty level, never taken from the browser.
+async function paperBuy(body) {
+  const { spot, vol } = await niftyNow();
+  const type = String(body.type), strike = Number(body.strike), lots = Number(body.lots), expiry = String(body.expiry);
+  if (!expiries().includes(expiry)) throw bad('Pick one of the listed expiry dates');
+  if (!Number.isInteger(strike / opt.STEP) || Math.abs(strike - spot) > 2000) throw bad(`Strike must be a multiple of ${opt.STEP} within 2,000 points of Nifty`);
+  try {
+    store.set('paper', opt.buy(account(), { type, strike, expiry, lots }, opt.premium(type, spot, strike, expiryMs(expiry) - Date.now(), vol), Date.now()));
+  } catch (err) { throw bad(err.message); }
+  return { ok: true };
+}
+async function paperSell(body) {
+  const { spot, vol } = await niftyNow();
+  const acct = account();
+  const p = acct.open.find((x) => x.id === Number(body.id));
+  if (!p) throw new HttpError(404, 'That position is no longer open');
+  store.set('paper', opt.sell(acct, p.id, opt.premium(p.type, spot, p.strike, expiryMs(p.expiry) - Date.now(), vol), Date.now()));
+  return { ok: true };
+}
+
 async function runBacktest(q) {
   const symbol = symbolOf(q.get('symbol'));
   const cfg = config();
@@ -269,6 +327,10 @@ const routes = [
   ['GET', /^\/api\/strategy$/, ({ q }) => strategyFor(q.get('list'))],
   ['GET', /^\/api\/research$/, ({ q }) => researchFor(q.get('list'))],
   ['GET', /^\/api\/trends$/, ({ q }) => trendsFor(q)],
+  ['GET', /^\/api\/options$/, ({ q }) => optionsFor(q)],
+  ['POST', /^\/api\/paper\/buy$/, ({ body }) => paperBuy(body)],
+  ['POST', /^\/api\/paper\/sell$/, ({ body }) => paperSell(body)],
+  ['POST', /^\/api\/paper\/reset$/, () => { store.set('paper', opt.newAccount()); return { ok: true }; }],
   ['GET', /^\/api\/config$/, () => ({ config: config(), defaults: DEFAULT_CONFIG, indicators: INDICATORS })],
   ['PUT', /^\/api\/config$/, ({ body }) => {
     let next;

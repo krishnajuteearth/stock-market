@@ -12,6 +12,7 @@ import { scan, rank } from '../lib/scanner.js';
 import { review, rankReviews, exitLevels } from '../lib/strategy.js';
 import { scenarioTable } from '../lib/research.js';
 import { trailingReturn, momentumBacktest } from '../lib/trends.js';
+import * as opt from '../lib/options.js';
 
 const DAY = 864e5;
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -239,4 +240,40 @@ test('trend rule: ranks by past return and replays the pick on past periods', ()
 
   // too few stocks, or too little history: no result rather than a misleading one
   assert.equal(momentumBacktest({ W: h.W }, { lookback: 10, hold: 10, top: 1 }).summary, null);
+});
+
+test('options: model premium, chart rule and virtual account', () => {
+  // pricing: a textbook value, put-call parity, and intrinsic value at expiry
+  const T = 365 * DAY;
+  close(opt.premium('CE', 100, 100, T, 0.2, 0.05), 10.4506, 1e-3);
+  close(opt.premium('CE', 100, 100, T, 0.2, 0.05) - opt.premium('PE', 100, 100, T, 0.2, 0.05), 100 - 100 * Math.exp(-0.05), 1e-6);
+  assert.equal(opt.premium('CE', 25700, 25500, 0, 0.13), 200);
+  assert.equal(opt.premium('PE', 25700, 25500, -5, 0.13), 0);
+  assert.equal(opt.atm(25728.55), 25750);
+
+  // chart rule: a steady rise turns the call side on, a steady fall the put side, flat gives nothing
+  const up = opt.chartSignal(Array.from({ length: 40 }, (_, i) => 100 + i));
+  assert.equal(up.side, 'CE');
+  assert.deepEqual(up.marks.map((m) => [m.index, m.side]), [[21, 'CE']]);
+  assert.equal(opt.chartSignal(Array.from({ length: 40 }, (_, i) => 100 - i)).side, 'PE');
+  assert.equal(opt.chartSignal(Array.from({ length: 40 }, () => 100)).side, null);
+  assert.equal(opt.chartSignal([1, 2, 3]).side, null);
+  // rise then fall: the call side switches off again, and the switch is marked
+  const turn = opt.chartSignal([...Array.from({ length: 30 }, (_, i) => 100 + i), ...Array.from({ length: 30 }, (_, i) => 129 - 3 * i)]);
+  assert.ok(turn.marks.length >= 2 && turn.marks[0].side === 'CE' && turn.side === 'PE');
+
+  // virtual account: buy, mark to model price, sell, and refuse what it cannot afford
+  let a = opt.newAccount(100000);
+  a = opt.buy(a, { type: 'CE', strike: 25750, expiry: '2026-12-22', lots: 2 }, 100, 1);
+  assert.equal(a.cash, 100000 - 100 * 2 * opt.LOT);
+  const m = opt.mark(a, () => 120);
+  assert.equal(m.open[0].pnl, 20 * 2 * opt.LOT);
+  assert.equal(m.equity, 100000 + 20 * 2 * opt.LOT);
+  a = opt.sell(a, 1, 80, 2);
+  assert.deepEqual([a.open.length, a.closed[0].pnl, a.cash], [0, -20 * 2 * opt.LOT, 100000 - 20 * 2 * opt.LOT]);
+  assert.throws(() => opt.buy(a, { type: 'CE', strike: 25750, expiry: 'x', lots: 100 }, 500, 3), /Not enough virtual cash/);
+  assert.throws(() => opt.buy(a, { type: 'CE', strike: 25750, expiry: 'x', lots: 1.5 }, 100, 3), /whole number/);
+  assert.throws(() => opt.buy(a, { type: 'XX', strike: 25750, expiry: 'x', lots: 1 }, 100, 3));
+  assert.throws(() => opt.buy(a, { type: 'CE', strike: 30000, expiry: 'x', lots: 1 }, 0.01, 3), /almost zero/);
+  assert.throws(() => opt.sell(a, 99, 100, 3), /no longer open/);
 });

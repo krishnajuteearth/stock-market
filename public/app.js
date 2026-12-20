@@ -1,6 +1,6 @@
 // Front end. Display only: every number shown here is calculated by the server.
 const $ = (sel, el = document) => el.querySelector(sel);
-const S = { lists: [], symbols: [], list: 'all', tab: 'dashboard', cols: 'market', view: null, alerts: null, cfg: null, meta: null, offline: null, lastOk: null, compare: new Set(), compareData: {}, pending: null, allocKey: '', horizon: 6 };
+const S = { lists: [], symbols: [], list: 'all', tab: 'dashboard', cols: 'market', view: null, alerts: null, cfg: null, meta: null, offline: null, lastOk: null, compare: new Set(), compareData: {}, pending: null, allocKey: '', horizon: 6, expiry: '' };
 const charts = {};
 const REFRESH_MS = 15000;
 
@@ -88,6 +88,7 @@ async function refresh() {
   renderFresh();
   if (S.tab === 'dashboard') renderDashboard();
   if (S.tab === 'alerts') renderAlerts();
+  if (S.tab === 'options' && document.activeElement?.id !== 'optLots') renderOptions(); // keep Nifty and P&L live
 }
 
 function renderFresh() {
@@ -561,6 +562,69 @@ async function renderTrends() {
   }
 }
 
+// ---- options practice -------------------------------------------------------
+async function renderOptions(message = '', isError = false) {
+  const el = $('#tab-options');
+  if (!el.innerHTML) el.innerHTML = '<div class="panel">Loading Nifty…</div>';
+  try {
+    const o = await api(`/api/options?expiry=${encodeURIComponent(S.expiry)}`);
+    S.expiry = o.expiry;
+    const a = o.account, sg = o.signal;
+    const lots = Math.max(1, Math.min(100, Number($('#optLots')?.value) || 1));
+    const sideChip = sg.side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : sg.side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
+    const hhmm = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
+    const buyBtn = (type, s) => `<button type="button" data-act="paperBuy" data-type="${type}" data-strike="${s.strike}">Buy ${type}</button>`;
+    const contract = (p) => `NIFTY ${esc(p.expiry)} ${p.strike} ${p.type}`;
+    el.innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><span>Nifty 50</span><b>${num(o.spot)}</b><i class="${tone(o.quote.change)}">${arrow(o.quote.change)}${signed(o.quote.change)} (${pct(o.quote.changePct)}) ${badge(o.quote)}</i></div>
+        <div class="kpi"><span>India VIX</span><b>${num(o.vix)}</b><i class="muted">volatility used for pricing</i></div>
+        <div class="kpi"><span>Virtual account</span><b>${money(a.equity)}</b><i class="${tone(a.pnl)}">${signed(Math.round(a.pnl) || 0, 0)} since start of ${money(a.start)}</i></div>
+        <div class="kpi"><span>Virtual cash free</span><b>${money(a.cash)}</b><i class="muted">${a.open.length} open position(s)</i></div>
+        <div class="kpi"><span>Closed trades</span><b>${a.trades}</b><i class="muted">${a.trades ? `${a.wins} made money` : 'none yet'}</i></div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h2>Nifty today, 5-minute chart</h2><span>${sideChip}</span></div>
+        <p>${esc(sg.reason)}.</p>
+        <div class="chartbox"><canvas id="niftyChart" aria-label="Nifty 5-minute chart with 9 and 21 EMA and rule switch points"></canvas></div>
+        <p class="muted">Rule switches this session: ${sg.marks.length ? sg.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. The rule: call side when price is above the first 15 minutes' high and the 9 EMA is above the 21 EMA; put side when both are the other way; otherwise no signal. It is a fixed rule drawn on the chart, not a prediction, and it is often wrong on sideways days.</p>
+      </div>
+      <div class="grid2">
+        <div class="panel">
+          <div class="panelhead"><h2>Practice order</h2><span role="status" class="${isError ? 'error' : 'up'}">${esc(message)}</span></div>
+          <div class="row">
+            <label>Expiry <select id="optExpiry">${o.expiries.map((d) => `<option ${d === o.expiry ? 'selected' : ''}>${esc(d)}</option>`).join('')}</select></label>
+            <label>Lots <input id="optLots" type="number" min="1" max="100" step="1" value="${lots}" inputmode="numeric"></label>
+            <span class="muted">1 lot = ${o.lot} units</span>
+          </div>
+          <div class="scroll"><table><thead><tr>${th('Call premium', 'n')}${th('')}${th('Strike', 'n')}${th('')}${th('Put premium', 'n')}</tr></thead><tbody>
+            ${o.strikes.map((s) => `<tr>${td(num(s.ce), 'n')}${td(buyBtn('CE', s))}${td(`${s.strike === o.atm ? '<b>' : ''}${num(s.strike, 0)}${s.strike === o.atm ? ' · at the money</b>' : ''}`, 'n')}${td(buyBtn('PE', s))}${td(num(s.pe), 'n')}</tr>`).join('')}
+          </tbody></table></div>
+          <p class="muted">Premiums are model prices worked out from the Nifty level and India VIX, not exchange quotes; real premiums differ, most of all away from the money and near expiry. Cost = premium × lots × ${o.lot}. Brokerage and taxes are ignored.</p>
+        </div>
+        <div class="panel">
+          <div class="panelhead"><h2>Open positions</h2><button type="button" class="danger" data-act="paperReset">Reset account</button></div>
+          <div class="scroll"><table><thead><tr>${th('Contract')}${th('Lots', 'n')}${th('Bought at', 'n')}${th('Now', 'n')}${th('Profit / loss', 'n')}${th('')}</tr></thead><tbody>
+            ${a.open.length ? a.open.map((p) => `<tr>${td(contract(p))}${td(p.lots, 'n')}${td(num(p.entry), 'n')}${td(num(p.ltp), 'n')}${td(signed(Math.round(p.pnl) || 0, 0), `n ${tone(p.pnl)}`)}${td(`<button type="button" data-act="paperSell" data-id="${p.id}">Sell</button>`)}</tr>`).join('') : '<tr><td colspan="6" class="wrap">No open positions. Buy a call or put on the left to practise.</td></tr>'}
+          </tbody></table></div>
+          <h3>Closed trades</h3>
+          <div class="scroll"><table><thead><tr>${th('Contract')}${th('Lots', 'n')}${th('Bought', 'n')}${th('Sold', 'n')}${th('Profit / loss', 'n')}${th('Closed')}</tr></thead><tbody>
+            ${a.closed.length ? a.closed.map((p) => `<tr>${td(contract(p))}${td(p.lots, 'n')}${td(num(p.entry), 'n')}${td(num(p.exit), 'n')}${td(signed(Math.round(p.pnl) || 0, 0), `n ${tone(p.pnl)}`)}${td(stamp(p.exitAt))}</tr>`).join('') : '<tr><td colspan="6" class="wrap">Nothing closed yet.</td></tr>'}
+          </tbody></table></div>
+          <p class="muted">This is virtual money. No order is sent to any broker or exchange. You can only buy an option and later sell it; writing options is not included.</p>
+        </div>
+      </div>`;
+    const mark = (side) => o.bars.map((b) => (sg.marks.some((m) => m.t === b.t && m.side === side) ? b.c : null));
+    const dots = (label, side, color) => ({ label, data: mark(side), borderColor: color, backgroundColor: color, pointRadius: 5, showLine: false });
+    chart('niftyChart', { type: 'line', data: { labels: o.bars.map((b) => hhmm(b.t)), datasets: [line('Nifty', o.bars.map((b) => b.c), css('--text')), line('9 EMA', o.bars.map((b) => b.fast), css('--accent')), line('21 EMA', o.bars.map((b) => b.slow), css('--muted')), dots('Call side on', 'CE', css('--up')), dots('Put side on', 'PE', css('--down')), dots('Signal off', null, css('--warn'))] }, options: lineOptions('') });
+  } catch (err) {
+    el.innerHTML = `<div class="panel error">Could not load options practice: ${esc(err.message)}</div>`;
+  }
+}
+async function paperAction(path, body, done) {
+  try { await api(path, { method: 'POST', body }); await renderOptions(done); } catch (err) { await renderOptions(err.message, true); }
+}
+
 // ---- scanner ----------------------------------------------------------------
 async function renderScanner() {
   const el = $('#tab-scanner');
@@ -670,7 +734,7 @@ async function putConfig(body, message) {
 const renderSettingsError = (text) => { const el = $('#cfgForm [role="status"]'); el.textContent = `Not saved: ${text}`; el.className = 'error'; };
 
 // ---- navigation and events --------------------------------------------------
-const RENDER = { dashboard: renderDashboard, manage: renderManage, strategy: renderStrategy, research: renderResearch, trends: renderTrends, scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
+const RENDER = { dashboard: renderDashboard, manage: renderManage, strategy: renderStrategy, research: renderResearch, trends: renderTrends, options: () => renderOptions(), scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
 function showTab(tab) {
   S.tab = tab;
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== `tab-${tab}`));
@@ -684,6 +748,9 @@ function setTheme(theme) {
 }
 
 const ACTIONS = {
+  paperBuy: (d) => paperAction('/api/paper/buy', { type: d.type, strike: Number(d.strike), expiry: S.expiry, lots: Number($('#optLots').value) }, `Bought ${$('#optLots').value} lot(s) of ${d.strike} ${d.type} with virtual money.`),
+  paperSell: (d) => paperAction('/api/paper/sell', { id: Number(d.id) }, 'Sold. Result is under Closed trades.'),
+  paperReset: () => confirm('Reset the virtual account? Open positions and trade history are cleared.') && paperAction('/api/paper/reset', {}, 'Virtual account reset.'),
   closeAdd: () => $('#addDlg').close(),
   closeDetail: () => $('#detailDlg').close(),
   openList: async (d) => { S.list = d.id; $('#listSel').value = d.id; await refresh(); renderManage(); },
@@ -747,7 +814,8 @@ document.addEventListener('submit', async (e) => {
 document.addEventListener('change', async (e) => {
   const t = e.target;
   try {
-    if (t.id === 'listSel') { S.list = t.value; S.view = null; await refresh(); if (S.tab !== 'dashboard') RENDER[S.tab](); }
+    if (t.id === 'optExpiry') { S.expiry = t.value; await renderOptions(); }
+    else if (t.id === 'listSel') { S.list = t.value; S.view = null; await refresh(); if (S.tab !== 'dashboard') RENDER[S.tab](); }
     else if (t.dataset.compare) { t.checked ? S.compare.add(t.dataset.compare) : S.compare.delete(t.dataset.compare); renderCompare(); }
     else if (t.dataset.item) {
       const row = t.closest('tr');
