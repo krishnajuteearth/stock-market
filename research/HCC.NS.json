@@ -1,0 +1,75 @@
+{
+  "symbol": "HCC.NS",
+  "name": "Hindustan Construction Company Limited",
+  "asOf": "2026-12-20",
+  "business": "HCC is a Mumbai-based engineering and construction contractor that builds large infrastructure projects such as hydropower plants, tunnels, metros, bridges, roads and nuclear and water works, mostly for government clients. It has spent several years cutting a heavy debt load through restructuring, asset sales and rights issues.",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026), consolidated unless stated",
+    "rows": [
+      { "item": "Revenue", "value": "₹896.8 cr", "change": "-6.7%" },
+      { "item": "Operating profit (EBITDA excl. other income)", "value": "₹102.8 cr, margin 11.5%", "change": "-30.4% (margin was 15.4%)" },
+      { "item": "Net profit", "value": "₹22.6 cr", "change": "-52.8%" },
+      { "item": "Standalone net profit", "value": "₹36.8 cr", "change": "+0.3% (₹36.7 cr a year ago)" },
+      { "item": "H1 FY27 revenue", "value": "₹1,890.3 cr", "change": "-7.9%" },
+      { "item": "H1 FY27 net profit", "value": "₹73.6 cr", "change": "-25.3%" }
+    ]
+  },
+  "points": [
+    {
+      "title": "Order book",
+      "text": "The order book was ₹12,901 crore at 30 Sep 2026, with only ₹524 crore of new orders won in H1 FY27. HCC was lowest bidder on work worth ₹2,010 crore (its share ₹1,557 crore) and has more than 16 bids worth about ₹34,805 crore under evaluation."
+    },
+    {
+      "title": "Management guidance",
+      "text": "On the 6 Nov 2026 call management set a target of nearly doubling the order book by end of FY27 and a long-term EBITDA margin of 13% to 14%, but gave no revenue number. It said revenue is held back by an earlier period of flat order backlog and by clients delaying hydropower awards."
+    },
+    {
+      "title": "Debt and interest",
+      "text": "Consolidated borrowings were ₹957 crore at Sep 2026 against ₹1,019 crore at Mar 2026, per Screener. HCC prepaid ₹100 crore in Q2 FY27, planned another ₹108 crore by Dec 2026 and expects about ₹350 crore to fall due in March; quarterly interest cost was ₹89.5 crore (₹119.9 crore a year ago) and earnings before interest and tax covered interest only 0.89 times."
+    },
+    {
+      "title": "Promoter pledge",
+      "text": "Promoters held 16.18% at Sep 2026, down from 16.72% in Mar 2026 and 18.59% in 2024. About 82.4% of the promoter holding is pledged to lenders."
+    },
+    {
+      "title": "Valuation",
+      "text": "At ₹14.6 (18 Dec 2026 close) the market cap is about ₹3,824 crore, trailing P/E 34.7 and price to book about 1.8 on a book value of ₹8.28. Screener shows a peer median P/E of 12.3, with NCC at 9.7, Patel Engineering 6.7, PNC Infratech 5.0 and Afcons 50.6."
+    },
+    {
+      "title": "Rights issue",
+      "text": "HCC raised about ₹1,000 crore through a rights issue of 79.99 crore shares at ₹12.50 each (277 for every 630 held, record date 5 Dec 2025), mainly to cut debt. The share count rose from about 182 crore to about 262 crore and the price adjusted down by up to 23% on the ex-rights day; this is more than six months ago, so it does not explain the latest six-month fall."
+    },
+    {
+      "title": "Price fall",
+      "text": "The stock is down from a 52-week high of ₹28.5 to ₹14.6, near its 52-week low of ₹13.6, and fell 4.2% to ₹18.06 on the Q2 results day. No single event was reported; coverage points to falling revenue and margins, weak order inflow, high interest cost, the promoter pledge and institutional selling (mutual fund holding fell from 0.66% to 0.23% and insurance holding from 1.01% to 0.02%)."
+    }
+  ],
+  "unverified": [
+    "The company press release PDF could not be read as text, so Q2 FY27 figures come from MarketsMojo, Screener and a summary of the earnings call rather than the filing itself.",
+    "Turnover figures conflict: the reported revenue is ₹896.8 crore consolidated and ₹895.8 crore standalone, while the earnings call summary cites ₹923 crore standalone and ₹925 crore consolidated, probably because the call figures include other income.",
+    "Net profit is reported as ₹37 crore in the company headline (standalone) and ₹22.6 crore in other coverage (consolidated); both are shown.",
+    "Standalone EBITDA of ₹109 crore and margin of 12.2% (16.1% a year ago) come from the call; consolidated operating profit of ₹102.8 crore and 11.5% margin come from MarketsMojo.",
+    "Debt figures differ by source and definition: Screener shows ₹957 crore consolidated borrowings at Sep 2026, Tijori mentions ₹1,995 crore of debt, and debt to equity is quoted as 0.20, 0.44 and 3.44 by different sites.",
+    "Promoter pledge is quoted between 76.8% and 82.4% of promoter holding on different pages; 82.4% is the most recent figure found.",
+    "Shares outstanding of about 262 crore is derived from Screener equity capital of ₹262 crore at ₹1 face value and from market cap divided by price; Google Finance shows 151 crore and TipRanks 181.9 crore, which appear to be older or pre-rights counts.",
+    "No news report was found giving a specific trigger for the roughly 45% fall over the last six months; the reasons listed are those cited in general coverage.",
+    "Whether the ₹108 crore debt prepayment planned for December 2026 has been made was not checked.",
+    "Order book breakup by segment, arbitration awards, asset sales and the status of guarantees for the entity that took over part of HCC's debt were not checked.",
+    "Return on capital is shown as 24.8% by Screener and 18.66% for H1 FY27 by MarketsMojo; return on equity as 11.9% and 1.71% (half-year, not annualised) respectively."
+  ],
+  "scenario": {
+    "sharesCr": 262,
+    "year": "FY28",
+    "profitsCr": [150, 225, 300],
+    "pes": [12, 22, 35],
+    "basis": "Profits are illustrative: about ₹150 crore is the H1 FY27 consolidated profit of ₹73.6 crore doubled (close to the ₹141 crore trailing figure and FY26's ₹166 crore), with ₹225 crore and ₹300 crore as arbitrary middle and high cases, not guidance; P/E values are the peer median of about 12, a midpoint, and today's trailing multiple of about 35."
+  },
+  "sources": [
+    { "title": "HCC: Press release, HCC reports Net Profit of ₹37 Cr for Q2 FY27 (headline only, PDF text not readable)", "url": "https://hccindia.com/uploads/pressreleases/0_83071400_1793879018_HCC_Q2_FY27_results.pdf" },
+    { "title": "MarketsMojo: HCC Q2 FY27, Profit Plunges 53% Amid Revenue Decline and Margin Pressure", "url": "https://www.marketsmojo.com/news/result-analysis/hcc-q2-fy27-profit-plunges-53-amid-revenue-decline-and-margin-pressure-4254608" },
+    { "title": "Screener: Hindustan Construction Company Ltd, consolidated", "url": "https://www.screener.in/company/HCC/consolidated/" },
+    { "title": "Multibagg: HCC Ltd targets near-doubling of order book by FY27-end", "url": "https://www.multibagg.ai/market-pulse/articles/hcc-ltd-order-book-target-concall-cmw70f46d00152mph4hd14ygl" },
+    { "title": "Upstox: HCC share price, stock declines up to 23% as scrip turns ex-rights issue", "url": "https://upstox.com/news/market-news/stocks/hcc-shares-decline-23-as-stock-trades-adjusted-for-rights-issue-all-you-need-to-know/article-185764/" },
+    { "title": "Rupeezy: HCC Falls 6% as Rs 1,000 Crore Rights Issue Launches to Aid Deleveraging", "url": "https://rupeezy.in/blog/hcc-falls-6-percent-as-rs-1000-crore-rights-issue-launches-to-aid-deleveraging" }
+  ]
+}

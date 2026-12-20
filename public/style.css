@@ -115,3 +115,4 @@ dialog form label { display: grid; gap: 4px; }
   main { padding: 10px 10px 40px; }
   .chartbox { height: 260px; }
 }
+details.panel > summary { cursor: pointer; } details.panel ul { margin: 0; padding-left: 18px; } details.panel li { margin: 4px 0; }

@@ -1,0 +1,59 @@
+{
+  "symbol": "ZENTEC.NS",
+  "name": "Zen Technologies Limited",
+  "asOf": "2026-12-20",
+  "business": "Hyderabad-based defence company that makes combat training simulators and counter-drone (anti-drone) systems, mainly for the Indian armed forces, and earns recurring income from annual maintenance contracts. It has added subsidiaries in recent years, including Unistring Tech Solutions (51%), ARI Labs (100%), Anawave (76%), TISA Aerospace (76%) and Vector Technics (51%).",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026), consolidated",
+    "rows": [
+      { "item": "Revenue from operations", "value": "₹345.13 cr", "change": "+98.8%" },
+      { "item": "Operational EBITDA", "value": "₹131.99 cr (38.2% margin)", "change": "+103.9%" },
+      { "item": "Net profit (after minority interest)", "value": "₹89.54 cr", "change": "+50.7%" },
+      { "item": "H1 FY27 revenue", "value": "₹486.77 cr", "change": "+46.7%" },
+      { "item": "H1 FY27 operational EBITDA", "value": "₹170.71 cr (35.1% margin)", "change": "+31.1%" },
+      { "item": "H1 FY27 net profit", "value": "₹124.00 cr", "change": "+15.7%" }
+    ]
+  },
+  "points": [
+    { "title": "Record quarter", "text": "Q2 FY27 revenue of ₹345.13 cr was the highest quarterly revenue in the company's history, nearly double the ₹173.57 cr of a year earlier. Q2 alone was about 71% of first-half revenue, so Q1 FY27 was weak (about ₹142 cr)." },
+    { "title": "Order book", "text": "Order book was ₹1,375.70 cr on 30 Sep 2026 (₹995.00 cr equipment, ₹380.70 cr maintenance contracts), up from ₹1,239.02 cr at end-June, with Q2 inflows of ₹481.81 cr. About 93% is domestic (₹1,283.84 cr) and ₹91.86 cr is export. Management said it aims for an order book of ₹2,500-3,000 cr by end of FY27." },
+    { "title": "Guidance cut earlier", "text": "Management kept FY27 revenue guidance at ₹1,200-1,300 cr and said it expects a little more than that; it also said H2 should be stronger than H1. This is below the earlier guidance of ₹1,500 cr for FY27 and ₹2,500 cr for FY28, and one analysis describes the earlier two-year ₹4,000 cr target as effectively withdrawn." },
+    { "title": "Margins outlook", "text": "Operational EBITDA margin was 38.2% in Q2 and 35.1% for H1; reported EBITDA including other items was ₹148.70 cr (41.1%). The CFO said margins should normalise towards the long-term guided level of about 35% and vary with the mix of anti-drone and simulator sales." },
+    { "title": "Cash and debt", "text": "Cash and bank balances were about ₹968 cr with no debt reported; Q2 interest cost was ₹1.13 cr. The working capital cycle widened to 379 days from 255 days at the end of Q1." },
+    { "title": "Valuation", "text": "Market cap was about ₹16,718 cr with a consolidated P/E of 79.1 as of 15 Dec 2026 (Rupeezy), and price-to-book was 8.53 times on 16 Dec 2026 against a peer median of 11.34 (Value Research). Book value is about ₹220 per share and the 52-week range is ₹1,223 to ₹2,043.7." },
+    { "title": "Promoters and risks", "text": "Promoter holding was 48.51% in Sep 2026 with no shares pledged; Ashok Atluri is the largest individual promoter at 21.65%. Delayed counter-drone procurement by the government was named as the key uncertainty, with simulator orders above ₹400 cr expected to come first. The share rose about 8% to around ₹1,719 after the Q2 results." }
+  ],
+  "unverified": [
+    "All figures come from news reports, transcript sites and data aggregators; the company's exchange filing and investor presentation were not read directly.",
+    "Net profit conflict: most sources give Q2 profit attributable to shareholders as ₹89.54 cr (+50.7%), but one headline (ScanX) says net profit rose 64.6% to ₹101.88 cr, which is probably profit before minority interest; this was not confirmed.",
+    "EBITDA conflict: sources quote either operational EBITDA of ₹131.99 cr (38.2%) or reported EBITDA of ₹148.70 cr (41.1%); the year-ago comparison for reported EBITDA was given as ₹90.05 cr by one outlet.",
+    "Standalone Q2 net profit was reported as only about ₹12.28 cr by one source against ₹89.54 cr consolidated; this large gap was not checked and may be an error in that source.",
+    "P/E differs widely by source and date: 79.1 (Rupeezy, 15 Dec 2026), 88.0 (Motilal Oswal), 100.76 (Finology), 44.62 (Anand Rathi).",
+    "Return on capital differs by source: 16.8% (Value Research), 15.7% (StockAnalysis), 11% standalone for Mar 2026 (Screener); the multi-year trend was not checked.",
+    "Shares outstanding: 9.03 crore per StockAnalysis and Value Research (90,290,356); Google Finance shows 7.72 crore, which looks stale.",
+    "An exact share price for 20 Dec 2026 was not found; the 15 Dec market cap implies roughly ₹1,850 per share.",
+    "No check was made for a recent QIP or other fund raise, new acquisitions in FY27, or any governance or regulatory issue; nothing on these appeared in the searches run.",
+    "The cause of the fall from the 52-week high of ₹2,043.7 was not researched; the lower FY27 guidance and weak Q1 are possible factors but this is not confirmed."
+  ],
+  "scenario": {
+    "sharesCr": 9.03,
+    "year": "FY28",
+    "profitsCr": [210, 300, 400],
+    "pes": [30, 50, 80],
+    "basis": "Illustrative only: ₹210 cr is about the trailing twelve-month profit implied by the ₹16,718 cr market cap and 79.1 P/E, ₹300 cr is roughly FY27 revenue guidance of ₹1,250 cr at the H1 net margin of about 25%, ₹400 cr is a higher case; P/E of 80 is about today's trailing multiple, 50 and 30 are lower cases."
+  },
+  "sources": [
+    { "title": "Investing.com: Zen Technologies Q2 FY27 slides: revenue doubles, margins top 38%", "url": "https://za.investing.com/news/stock-market-news/zen-technologies-q2-fy27-slides-revenue-doubles-margins-top-38-93CH-4542198" },
+    { "title": "BW Businessworld: Zen Technologies Q2 Net Profit Rises 51% To Rs 89.54 Cr, Revenue Nearly Doubles", "url": "https://www.businessworld.in/article/zen-technologies-q2-net-profit-rises-51-to-rs-89-54-cr-revenue-nearly-doubles-631693" },
+    { "title": "ScanX: Zen Technologies Q2FY27 Results: Revenue up 98.8% YoY to ₹345.13 crore", "url": "https://scanx.trade/stock-market-news/companies/zen-technologies-q2fy27-results-net-profit-up-64-6-yoy-10-188-lakh/55008941" },
+    { "title": "Sahi: Zen Technologies Expects Stronger Performance in H2 Compared to H1", "url": "https://www.sahi.com/news/zen-technologies-expects-stronger-performance-in-h2-compared-to-h1" },
+    { "title": "Investing.com: Earnings call transcript: Zen Technologies tops growth, shares rise after Q2 2026", "url": "https://www.investing.com/news/transcripts/earnings-call-transcript-zen-technologies-tops-growth-shares-rise-after-q2-2026-93CH-4990784" },
+    { "title": "Sovrenn: Zen Technologies Q2 FY27 Concall: Rs 1375.7 Cr Order Book and Outlook", "url": "https://www.sovrenn.com/knowledge/zen-technologies-q2-fy27-concall-rs-1375-7-cr-order-book-outlook" },
+    { "title": "Equity Essence India: Zen Technologies Q2 FY27 Decoded", "url": "https://equityessenceindia.substack.com/p/zen-technologies-q2-fy27-decoded-defence" },
+    { "title": "Rupeezy: Zen Technologies Ltd", "url": "https://rupeezy.in/stocks/zen-technologies-ltd" },
+    { "title": "Value Research: Zen Technologies Ltd", "url": "https://www.valueresearchonline.com/stocks/45266/zen-technologies-ltd/" },
+    { "title": "StockAnalysis: Zen Technologies Statistics", "url": "https://stockanalysis.com/quote/nse/ZENTEC/statistics" },
+    { "title": "Screener: Zen Technologies Ltd", "url": "https://www.screener.in/company/ZENTEC/consolidated" },
+    { "title": "MarketsMojo: Zen Technologies shareholding", "url": "https://marketsmojo.motilaloswal.com//stocks-analysis/financial-shareholding/zen-technologies-674320-0" }
+  ]
+}

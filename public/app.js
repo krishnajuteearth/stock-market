@@ -1,6 +1,6 @@
 // Front end. Display only: every number shown here is calculated by the server.
 const $ = (sel, el = document) => el.querySelector(sel);
-const S = { lists: [], symbols: [], list: 'all', tab: 'dashboard', cols: 'market', view: null, alerts: null, cfg: null, meta: null, offline: null, lastOk: null, compare: new Set(), compareData: {}, pending: null, allocKey: '' };
+const S = { lists: [], symbols: [], list: 'all', tab: 'dashboard', cols: 'market', view: null, alerts: null, cfg: null, meta: null, offline: null, lastOk: null, compare: new Set(), compareData: {}, pending: null, allocKey: '', horizon: 6 };
 const charts = {};
 const REFRESH_MS = 15000;
 
@@ -495,6 +495,72 @@ async function renderStrategy() {
   }
 }
 
+// ---- research ---------------------------------------------------------------
+async function renderResearch() {
+  const el = $('#tab-research');
+  el.innerHTML = '<div class="panel">Loading research…</div>';
+  try {
+    const { rows } = await api(`/api/research?list=${S.list}`);
+    if (!rows.length) return void (el.innerHTML = '<div class="panel"><h2>Research</h2><p>No stocks in this view.</p></div>');
+    const list = (items) => `<ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul>`;
+    const scen = (r) => {
+      const s = r.note.scenario;
+      if (!r.table) return '<p class="muted">No scenario table for this stock; see “Not verified” below for why.</p>';
+      return `<div class="scroll"><table><thead><tr>${th(`${esc(s.year || '')} net profit`)}${r.table[0].cells.map((c) => th(`P/E ${num(c.pe, 0)}`, 'n')).join('')}</tr></thead><tbody>
+        ${r.table.map((row) => `<tr>${td(`₹${num(row.profitCr, 0)} cr`)}${row.cells.map((c) => td(`${num(c.price, 0)} <small class="${tone(c.changePct)}">${pct(c.changePct)}${c.belowCost ? ' · below your cost' : ''}</small>`, 'n')).join('')}</tr>`).join('')}
+      </tbody></table></div>
+      <p class="muted">Implied price = net profit × P/E ÷ ${num(s.sharesCr)} crore shares; the % is the change from today's ${num(r.price)}. ${esc(s.basis || '')} These are assumptions, not forecasts.</p>`;
+    };
+    const card = (r) => {
+      const n = r.note;
+      if (!n) return `<details class="panel"><summary><b>${esc(r.symbol)}</b> ${esc(r.name || '')} <span class="muted">· no research note yet</span></summary></details>`;
+      return `<details class="panel"><summary><b>${esc(r.symbol)}</b> ${esc(n.name || r.name || '')} <span class="muted">· ${num(r.price)}${ok(r.pnlPct) ? ` · your return ${pct(r.pnlPct)}` : ''} · researched ${esc(n.asOf || '')}</span></summary>
+        <p>${esc(n.business || '')}</p>
+        ${n.results?.rows?.length ? `<h3>${esc(n.results.period || 'Latest results')}</h3><div class="scroll"><table><thead><tr>${th('Item')}${th('Value', 'n')}${th('vs last year', 'n')}</tr></thead><tbody>${n.results.rows.map((x) => `<tr>${td(esc(x.item))}${td(esc(x.value), 'n')}${td(esc(x.change || '—'), 'n')}</tr>`).join('')}</tbody></table></div>` : ''}
+        <h3>What stands out</h3>${list((n.points || []).map((p) => `<b>${esc(p.title)}:</b> ${esc(p.text)}`))}
+        <h3>Scenario table</h3>${scen(r)}
+        <h3>Not verified</h3>${list((n.unverified || []).map(esc))}
+        <h3>Sources</h3>${list(n.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || s.url)}</a>`))}
+      </details>`;
+    };
+    el.innerHTML = `<div class="panel"><h2>Company research</h2><p class="muted">Notes gathered from public news and data sites on the date shown, with a scenario table that recalculates from today's price. Click a stock to open it. Figures were not checked against exchange filings, and sources sometimes disagree. This is information, not advice or a forecast.</p></div>${rows.map(card).join('')}`;
+  } catch (err) {
+    el.innerHTML = `<div class="panel error">Could not load research: ${esc(err.message)}</div>`;
+  }
+}
+
+// ---- trends -----------------------------------------------------------------
+async function renderTrends() {
+  const el = $('#tab-trends');
+  el.innerHTML = '<div class="panel">Ranking the market… the first load fetches about 80 price histories and can take half a minute.</div>';
+  try {
+    const t = await api(`/api/trends?horizon=${S.horizon}`);
+    const span = t.months === 6 ? '6 months' : '1 year';
+    const s = t.summary;
+    const seg = `<div class="seg" role="group" aria-label="Horizon">${[[6, '6 months'], [12, '1 year']].map(([m, label]) => `<button type="button" data-horizon="${m}" aria-pressed="${t.months === m}">${label}</button>`).join('')}</div>`;
+    const kpis = s ? `
+      <div class="kpis">
+        <div class="kpi"><span>Top ${t.top}, next ${span}</span><b class="${tone(s.avgTopPct)}">${pct(s.avgTopPct)}</b><i class="muted">average of ${s.count} past periods</i></div>
+        <div class="kpi"><span>All ranked stocks</span><b class="${tone(s.avgAllPct)}">${pct(s.avgAllPct)}</b><i class="muted">same periods</i></div>
+        <div class="kpi"><span>Top ${t.top} did better</span><b>${s.beat} of ${s.count}</b><i class="muted">periods</i></div>
+        <div class="kpi"><span>Top ${t.top} lost money</span><b>${s.lost} of ${s.count}</b><i class="muted">periods</i></div>
+        <div class="kpi"><span>Worst period</span><b class="${tone(s.worstTopPct)}">${pct(s.worstTopPct)}</b><i class="muted">top ${t.top}</i></div>
+      </div>` : '<div class="panel">Not enough price history to test this rule on past periods.</div>';
+    const row = (r, i) => `<tr>${td(i + 1, 'n')}${td(`<button type="button" class="link" data-detail="${esc(r.symbol)}">${esc(r.symbol)}</button><small>${esc(r.name || '')}${r.held ? ' · you hold this' : r.tracked ? ' · on your watchlist' : ''}</small>`)}${td(pct(r.retPct), `n ${tone(r.retPct)}`)}${td(num(r.price), 'n')}${td(esc(r.setup || '—'))}${td(pct(r.fromHighPct), 'n')}</tr>`;
+    el.innerHTML = `
+      <div class="panel"><div class="panelhead"><h2>Market trends</h2>${seg}</div>
+        <p class="muted">The rule: rank the Nifty 50 and every stock you track by return over the past ${span}; the top ${t.top} are the strongest trends right now. Nobody can know which stocks will be profitable over the next ${span}, so below is how this same rule did when replayed on back-to-back past periods.</p></div>
+      ${kpis}
+      <div class="grid2">
+        <div class="panel"><h2>Strongest trends now</h2><div class="scroll"><table><thead><tr>${th('#', 'n')}${th('Stock')}${th(`Past ${span}`, 'n')}${th('Last close', 'n')}${th('Setup')}${th('From 52-wk high', 'n')}</tr></thead><tbody>${t.rows.map(row).join('')}</tbody></table></div></div>
+        <div class="panel"><h2>How the rule did before</h2><div class="scroll"><table><thead><tr>${th('Picked on')}${th(`Top ${t.top}, next ${span}`, 'n')}${th('All stocks', 'n')}${th('Stocks ranked', 'n')}</tr></thead><tbody>${t.periods.map((p) => `<tr>${td(day(p.at))}${td(pct(p.topPct), `n ${tone(p.topPct)}`)}${td(pct(p.allPct), `n ${tone(p.allPct)}`)}${td(p.stocks, 'n')}</tr>`).join('') || '<tr><td colspan="4" class="wrap">No past periods to test.</td></tr>'}</tbody></table></div>
+        <p class="muted">Read this with care. It covers only ${s ? s.count : 0} periods from 5 years of prices, which is too few to prove anything. The stock list is today's index members plus your own picks, which leaves out companies that did badly and dropped out, so past results look better than they really were. Costs and taxes are ignored. A stock high on the left has already risen; that is not a forecast and not advice.</p></div>
+      </div>`;
+  } catch (err) {
+    el.innerHTML = `<div class="panel error">Could not rank the market: ${esc(err.message)}</div>`;
+  }
+}
+
 // ---- scanner ----------------------------------------------------------------
 async function renderScanner() {
   const el = $('#tab-scanner');
@@ -604,7 +670,7 @@ async function putConfig(body, message) {
 const renderSettingsError = (text) => { const el = $('#cfgForm [role="status"]'); el.textContent = `Not saved: ${text}`; el.className = 'error'; };
 
 // ---- navigation and events --------------------------------------------------
-const RENDER = { dashboard: renderDashboard, manage: renderManage, strategy: renderStrategy, scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
+const RENDER = { dashboard: renderDashboard, manage: renderManage, strategy: renderStrategy, research: renderResearch, trends: renderTrends, scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
 function showTab(tab) {
   S.tab = tab;
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== `tab-${tab}`));
@@ -653,6 +719,7 @@ document.addEventListener('click', async (e) => {
     else if (d.cols) { S.cols = d.cols; renderDashboard(); }
     else if (d.detail) openDetail(d.detail);
     else if (d.pick) openAdd(S.found[d.pick]);
+    else if (d.horizon) { S.horizon = Number(d.horizon); await renderTrends(); }
     else if (d.act) await ACTIONS[d.act](d);
   } catch (err) {
     if (S.tab === 'manage' && $('#manageMsg')) manageMsg(err.message, true);

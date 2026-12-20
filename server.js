@@ -16,6 +16,8 @@ import { risk } from './lib/risk.js';
 import { backtest } from './lib/backtest.js';
 import { scan, rank } from './lib/scanner.js';
 import { review, rankReviews, exitLevels } from './lib/strategy.js';
+import { scenarioTable } from './lib/research.js';
+import { NIFTY50, trailingReturn, momentumBacktest } from './lib/trends.js';
 import { alertState, diffAlerts } from './lib/alerts.js';
 import * as csv from './lib/csv.js';
 
@@ -143,6 +145,43 @@ async function strategyFor(param) {
   return { rows: rankReviews(out), limits, at: Date.now() };
 }
 
+// Research notes are files in research/<SYMBOL>.json, written by hand or by a research run.
+// The scenario table is worked out here from the note's assumptions and today's price.
+async function researchFor(param) {
+  const { rows } = await view(param);
+  const out = await Promise.all(rows.map(async (r) => {
+    let note = null;
+    try { note = JSON.parse(await readFile(path.join(ROOT, 'research', `${r.symbol}.json`), 'utf8')); } catch { /* no note for this stock */ }
+    const price = r.stock.quote?.price ?? null;
+    if (note) note.sources = (note.sources || []).filter((s) => /^https?:\/\//.test(s?.url || ''));
+    return { symbol: r.symbol, name: r.name, price, avgPrice: r.avgPrice, pnlPct: r.pnlPct, note, table: scenarioTable(note?.scenario, price, r.avgPrice) };
+  }));
+  return { rows: out, at: Date.now() };
+}
+
+// Nifty 50 plus every stock you track, ranked by return over the horizon, with the rule's past record.
+const HORIZONS = { 6: 126, 12: 252 }; // months -> trading days
+const TREND_TOP = 10;
+async function trendsFor(q) {
+  const months = Number(q.get('horizon') || 6);
+  const days = HORIZONS[months];
+  if (!days) throw bad('Horizon must be 6 or 12 months');
+  const mine = new Map(store.symbols().map((s) => [s.symbol, s.name]));
+  const held = new Set(store.items().filter((i) => i.kind === 'portfolio' && i.qty > 0).map((i) => i.symbol));
+  const histories = {};
+  const rows = [];
+  await Promise.all([...new Set([...NIFTY50, ...mine.keys()])].map(async (symbol) => {
+    const bars = await market.history(symbol).catch(() => []);
+    const ret = trailingReturn(bars.map((b) => b.c), days);
+    if (ret == null) return; // too little history (or no data): cannot be ranked on this horizon
+    histories[symbol] = bars;
+    const sc = scan(bars);
+    rows.push({ symbol, name: mine.get(symbol) || null, held: held.has(symbol), tracked: mine.has(symbol), retPct: ret, price: bars.at(-1).c, setup: sc?.setup ?? null, fromHighPct: sc?.fromHighPct ?? null });
+  }));
+  rows.sort((a, b) => b.retPct - a.retPct);
+  return { months, top: TREND_TOP, rows, ...momentumBacktest(histories, { lookback: days, hold: days, top: TREND_TOP }), at: Date.now() };
+}
+
 async function runBacktest(q) {
   const symbol = symbolOf(q.get('symbol'));
   const cfg = config();
@@ -228,6 +267,8 @@ const routes = [
   ['GET', /^\/api\/risk$/, ({ q }) => riskFor(q.get('list'))],
   ['GET', /^\/api\/scan$/, ({ q }) => scanFor(q.get('list'))],
   ['GET', /^\/api\/strategy$/, ({ q }) => strategyFor(q.get('list'))],
+  ['GET', /^\/api\/research$/, ({ q }) => researchFor(q.get('list'))],
+  ['GET', /^\/api\/trends$/, ({ q }) => trendsFor(q)],
   ['GET', /^\/api\/config$/, () => ({ config: config(), defaults: DEFAULT_CONFIG, indicators: INDICATORS })],
   ['PUT', /^\/api\/config$/, ({ body }) => {
     let next;

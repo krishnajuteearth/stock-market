@@ -1,0 +1,57 @@
+{
+  "symbol": "HBLENGINE.NS",
+  "name": "HBL Engineering Limited (formerly HBL Power Systems)",
+  "asOf": "2026-12-20",
+  "business": "Hyderabad-based maker of industrial batteries, defence and aviation batteries, and electronics, the last being mainly railway signalling and the Kavach train-collision-avoidance system for Indian Railways. It reports three segments: Industrial Batteries, Defence & Aviation Batteries, and Electronics.",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026), consolidated, declared 7 Nov 2026",
+    "rows": [
+      { "item": "Revenue", "value": "₹871.56 cr", "change": "-28.7%" },
+      { "item": "EBITDA (operating profit)", "value": "about ₹230 cr", "change": "-58% (from ₹544 cr)" },
+      { "item": "Operating margin", "value": "about 26% (one source says 28.9%)", "change": "from about 44-46%" },
+      { "item": "Net profit", "value": "₹192.75 cr", "change": "-50.2%" },
+      { "item": "EPS", "value": "₹6.95", "change": "-50.2%" },
+      { "item": "H1 FY27 revenue", "value": "₹1,509.59 cr", "change": "-17.3%" }
+    ]
+  },
+  "points": [
+    { "title": "Kavach revenue halved", "text": "Electronics (Kavach and railway) revenue in Q2 FY27 was ₹363.23 cr against ₹793.59 cr a year earlier, a fall of about 54%, and its segment margin fell to about 40% from 58%. The year-ago quarter had unusually heavy Kavach deliveries; Industrial Batteries rose 7.8% to ₹417.69 cr and Defence & Aviation Batteries rose 177% to ₹82.47 cr." },
+    { "title": "Order book", "text": "A ₹1,714 cr order (excluding GST) for onboard Kavach Version 4.0 equipment from Chittaranjan Locomotive Works was disclosed in late May 2026, to be completed within 12 months of commencement. The company then put its accumulated Kavach order book at ₹3,763.83 cr, to be fulfilled within 24 months; no order book figure dated after 30 Sep 2026 was found." },
+    { "title": "Management outlook", "text": "As cited from the FY26 annual report and AGM material, management expects Kavach to be about 50% of FY27 sales with some growth over FY26, group sales above ₹5,000 cr by FY2030, and warns that Kavach sales may decline from FY29 and that results will vary sharply quarter to quarter. Electronics was 39.1% of H1 FY27 sales, so the 50% figure needs a much stronger second half." },
+    { "title": "Cash and inventory", "text": "H1 FY27 operating cash flow was about -₹3 cr and free cash flow about -₹75 cr as inventories rose 60% since March 2026 to ₹900.82 cr. Cash fell to ₹240.85 cr from ₹528.21 cr; net worth is ₹2,488 cr." },
+    { "title": "Valuation", "text": "At ₹724 (18 Dec 2026 close) market cap is about ₹20,077 cr, trailing P/E about 34.7 and price to book about 8.1 on Screener. Trailing twelve-month net profit is ₹586 cr against ₹814 cr in FY26; listed Kavach peer Kernex Microsystems was shown at a P/E of 9.4 and market cap of ₹2,941 cr in mid-November 2026." },
+    { "title": "Holding, debt, returns", "text": "Promoters hold 59.11% with no pledge reported; FII holding fell to about 5.3% from 7.1%. Borrowings are small (₹36-58 cr depending on source) and FY26 ROCE was about 58-59% against 27% in FY25 and 36% in FY24." },
+    { "title": "Why price is down", "text": "The stock is about 26% below its 52-week high. No single December 2026 trigger was reported; coverage points to two straight quarters of lower profit (Q1 FY27 net profit ₹109 cr, Q2 ₹193 cr, both below the year-ago level), FII selling, and a 13% one-day fall in January 2026 after the company missed a large Indian Railways Kavach tender." }
+  ],
+  "unverified": [
+    "The exchange filing and investor presentation were not read directly; all figures come from aggregators and news sites.",
+    "Q2 FY27 net profit conflicts: ₹192.75 cr (Screener, Univest results page, Compounding AI), ₹185.5 cr (Investywise, Univest peer article, possibly profit attributable to owners) and ₹178.46 cr (standalone).",
+    "Q2 FY27 revenue conflicts: ₹871.56 cr consolidated in most sources, ₹893.7 cr in one Univest article (may include other income) and ₹862.94 cr standalone.",
+    "Operating margin conflicts: about 26% (Screener, Arthneeti, EBITDA ₹230 cr) versus 28.9% (Compounding AI); absolute EBITDA appears in only two sources and its year-on-year change is calculated here from Screener figures.",
+    "52-week high conflicts: ₹985 on Screener versus ₹1,055 in a Univest article dated 27 Nov 2026.",
+    "Borrowings conflict: ₹58 cr on Screener versus ₹35.80 cr in Compounding AI, both for Sep 2026.",
+    "No Q2 FY27 concall transcript was found; one source says none was published, so the outlook points are from FY26 annual report and AGM material as quoted by a third party.",
+    "Current total order book is not confirmed: figures seen are ₹3,763.83 cr for Kavach (around late May 2026, no as-of date) and ₹4,029.05 cr including an upgradation order; nothing after 30 Sep 2026.",
+    "The January 2026 Kavach tender miss is from a search summary of a Business Standard article that could not be opened; size of the tender and winner were not checked.",
+    "Shares outstanding of 27.72 crore is from memory of the company's ₹27.72 cr equity capital at ₹1 face value and is consistent with market cap ₹20,077 cr divided by ₹724 (27.73 crore), but was not checked against a filing.",
+    "H1 FY27 net profit of about ₹302 cr is the sum of Screener's two quarterly figures, not a reported number.",
+    "Peer comparison is limited to Kernex Microsystems; battery peers (Exide, Amara Raja) were not checked."
+  ],
+  "scenario": {
+    "sharesCr": 27.72,
+    "year": "FY28",
+    "profitsCr": [600, 800, 1000],
+    "pes": [20, 28, 35],
+    "basis": "Profits: about ₹600 cr is H1 FY27 annualised and close to trailing twelve months (₹586 cr), ₹800 cr is roughly the FY26 level (₹814 cr), ₹1,000 cr is an illustrative high case; P/Es: 35 is about today's trailing multiple, 28 is about the multiple shown in Sep 2026, 20 is an illustrative low; none of these is a forecast."
+  },
+  "sources": [
+    { "title": "Screener: HBL Engineering Ltd consolidated financials", "url": "https://www.screener.in/company/HBLENGINE/consolidated/" },
+    { "title": "Compounding AI: HBLENGINE Q2 FY27 results analysis", "url": "https://compoundingai.in/market-news/hblengine-q2-fy27-results-analysis" },
+    { "title": "Univest: HBL Engineering Q2 results FY27, PAT ₹193 crore", "url": "https://univest.in/blogs/hbl-engineering-q2-results-fy27-pat-193-crore" },
+    { "title": "Arthneeti: HBL Engineering Ltd Q2 FY27 earnings", "url": "https://www.arthneeti.com/insights/hbl-engineering-ltd-q2-fy27-earnings" },
+    { "title": "Multibagg: HBL Engineering wins ₹1,714 crore Kavach order from CLW", "url": "https://www.multibagg.ai/market-pulse/articles/hbl-engineering-kavach-order-clw-cmppteai8ss7goh0jxt0tpnes" },
+    { "title": "Univest: HBL Engineering vs Kernex Microsystems 2027: Kavach Race", "url": "https://univest.in/blogs/hbl-engineering-vs-kernex-microsystems-kavach" },
+    { "title": "Business Standard: HBL Engineering drops 13% after it misses major order from Indian Railways (search summary only)", "url": "https://www.business-standard.com/markets/news/hbl-engineering-drops-13-after-it-misses-major-order-from-indian-railways-126011600288_1.html" },
+    { "title": "Finology Ticker: HBL Engineering promoter holding and pledge (search summary only)", "url": "https://ticker.finology.in/company/HBLENGINE" }
+  ]
+}

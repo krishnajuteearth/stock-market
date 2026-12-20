@@ -1,0 +1,78 @@
+{
+  "symbol": "QPOWER.NS",
+  "name": "Quality Power Electrical Equipments Limited",
+  "asOf": "2026-12-20",
+  "business": "Makes high-voltage grid equipment such as reactors, transformers, line traps, capacitor banks and power-quality systems used in HVDC and FACTS transmission projects, selling in India and abroad through subsidiaries including Endoks (Türkiye) and Mehru. It listed on NSE and BSE in February 2025.",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026), consolidated, declared 31 Oct 2026",
+    "rows": [
+      { "item": "Revenue from operations", "value": "₹272.5 cr", "change": "+32.5%" },
+      { "item": "Total income (incl. other income)", "value": "₹294 cr", "change": "+34.1%" },
+      { "item": "EBITDA (on total income)", "value": "₹84 cr, margin 28.6%", "change": "+70.3% (margin 22.5% a year ago)" },
+      { "item": "Net profit (before minority interest)", "value": "₹63.3 cr", "change": "+80.1%" },
+      { "item": "H1 FY27 total income", "value": "₹550 cr", "change": "+33.2%" },
+      { "item": "H1 FY27 net profit (before minority interest)", "value": "₹110 cr", "change": "+52.4%" }
+    ]
+  },
+  "points": [
+    {
+      "title": "Order book",
+      "text": "The consolidated order book was ₹2,010 crore at 30 Sep 2026, above ₹2,000 crore for the first time and up from ₹1,945.5 crore at 30 Jun 2026; it excludes Winwin. Management said over 95% of it is to be executed within 15-18 months, mostly under fixed-price contracts with price buffers."
+    },
+    {
+      "title": "Management guidance",
+      "text": "On the 2 Nov 2026 call management spoke of FY28 revenue growth of at least 50%, company margins staying above 25%, and about ₹200 crore of insulator revenue in FY28 subject to type tests being completed. The Mehru segment's EBITDA margin was 22-23% in the quarter because of copper and oil costs."
+    },
+    {
+      "title": "New capacity",
+      "text": "The Global Coil Factory at Sangli began manufacturing on 20 Oct 2026 and the PCS facility in Türkiye started operations in October 2026. H1 FY27 balance sheet shows property, plant and equipment of ₹385 crore against ₹324 crore at March 2026 and inventories of ₹219 crore against ₹116 crore."
+    },
+    {
+      "title": "QIP and dilution",
+      "text": "The board approved a QIP of up to ₹700 crore on 31 Oct 2026 and on 27 Nov 2026 allotted 39,07,431 shares at ₹1,458.76 each (about ₹570 crore), 5% below the ₹1,535.53 floor price. Share count rose from 7.74 crore to about 8.14 crore, a dilution of roughly 5%."
+    },
+    {
+      "title": "Winwin acquisition",
+      "text": "The board approved a share purchase agreement to buy up to 100% of Winwin Speciality Insulators Limited for up to ₹272.34 crore, subject to conditions and exchange approvals to be obtained by 31 Mar 2027. The deal had not been reported as closed in the sources read."
+    },
+    {
+      "title": "Valuation vs peers",
+      "text": "Screener showed a price of ₹1,744, market cap of ₹14,364 crore, P/E of 94.9 and price-to-book of about 22 at the 18 Dec 2026 close, against a peer median P/E of 73.2 (Hitachi Energy 114.5, GE Vernova T&D 73.2, Siemens Energy India 67.1, TRIL 27.9). ROCE is 31.7% and ROE 25.3%."
+    },
+    {
+      "title": "Holding, debt, minority share",
+      "text": "Promoters have held 73.91% in every quarter from March 2025 to September 2026 with no pledge reported; the QIP will lower this percentage. Borrowings are ₹40 crore against equity of ₹862 crore, and part of profit belongs to minority shareholders of subsidiaries: H1 FY27 diluted EPS of ₹10.14 implies about ₹78 crore attributable to owners out of ₹110 crore total."
+    }
+  ],
+  "unverified": [
+    "Revenue for Q2 FY27 is reported three ways: ₹272.5 crore revenue from operations (filing summary, Screener), ₹294 crore total income (investor presentation), and ₹285.45 crore 'consolidated revenue' in one concall summary; the ₹285.45 crore figure could not be reconciled.",
+    "EBITDA of ₹84 crore and the 28.6% margin are from the company presentation and include other income; Screener shows operating profit of ₹63 crore and a 23% margin excluding other income.",
+    "The company's own filings and concall transcript on NSE/BSE were not read directly; figures come from third-party summaries of them.",
+    "P/E differs widely by site (53 to 95) because some use total profit and others profit attributable to owners, and some predate the QIP; the 94.9 from Screener is used here.",
+    "Post-QIP share count is taken as 8.14 crore from news reports; Screener's market cap divided by price implies about 8.24 crore, and the difference was not resolved.",
+    "The split of profit between owners and minority interest (about ₹78 crore of ₹110 crore in H1 FY27, about ₹151 crore of ₹223 crore trailing twelve months) is derived from EPS times share count, not read from the filing.",
+    "Post-QIP promoter holding percentage and the stated use of QIP proceeds were not found.",
+    "The reason for the rise from a 52-week low of about ₹582 to about ₹1,744 was not established from a source; the 52-week range itself comes from a search snippet and was not checked on the exchange.",
+    "One QIP allottee of 6,85,514 shares is named as ICICI Prudential Flexi Cap Fund in one report and ValueQuest India Inflexion Fund in another.",
+    "No governance or regulatory issue was found in the searches run, but no dedicated search of SEBI or exchange orders was made.",
+    "Guidance figures (FY28 growth of at least 50%, margins above 25%) come from a single third-party concall summary."
+  ],
+  "scenario": {
+    "sharesCr": 8.14,
+    "year": "FY28",
+    "profitsCr": [150, 225, 300],
+    "pes": [30, 60, 95],
+    "basis": "Profits are net profit attributable to owners: about ₹150 crore is the trailing twelve months held flat (Screener EPS ₹19.55 on 7.74 crore shares), ₹225 crore is 50% higher in line with management's FY28 revenue growth comment at unchanged margins, ₹300 crore is double; P/Es are near the lowest listed peer (TRIL 27.9), a middle value below the 73 peer median, and about today's trailing 94.9."
+  },
+  "sources": [
+    { "title": "Arthneeti: Quality Power reports Q2 FY27 revenue of ₹294 cr and ₹2,010 cr order book", "url": "https://www.arthneeti.com/announcements/quality-power-electrical-equipments-ltd-announcement-under-regulation-30-lodr-press-release-media-release-31-oct-2026" },
+    { "title": "Arthneeti: Quality Power approves Q2 FY27 results; Winwin acquisition and ₹700 crore QIP approved", "url": "https://www.arthneeti.com/announcements/quality-power-electrical-equipments-ltd-board-meeting-outcome-for-outcome-of-the-board-meeting-held-today-on-31st-october-2026-31-oct-2026" },
+    { "title": "Multibagg: Quality Power Q2 profit rises 80.1% as EBITDA margin reaches 28.6%", "url": "https://www.multibagg.ai/market-pulse/articles/quality-power-q2-profit-margin-ppt-cmvy4n1k4003f2gq63kb3eec3" },
+    { "title": "Sovrenn: Quality Power Electrical Equipments Q2 FY27 Concall: Rs 2,000 Cr Order Book and Outlook", "url": "https://www.sovrenn.com/knowledge/quality-power-electrical-equipments-q2-fy27-concall-rs-2-000-cr-order-book-outlook" },
+    { "title": "Screener: Quality Power Electrical Equipments Ltd (consolidated)", "url": "https://www.screener.in/company/QPOWER/consolidated/" },
+    { "title": "Kotak Neo: Quality Power Completes ₹570 Crore QIP at ₹1,458 per Share, Expanding Equity Base to 8.14 Crore Shares", "url": "https://www.kotakneo.com/news/stocks/quality-power-share-price-in-focus-raises-570-crore-through-qip" },
+    { "title": "Equity Bulls: Quality Power Electrical Equipments allots 39.07 lakh shares", "url": "https://www.equitybulls.com/news/379781/quality-power-electrical-equipments-allots-39-07-lakh" },
+    { "title": "T&D India: Quality Power order book coverage (Q1 FY27 order book ₹1,945.5 crore)", "url": "https://www.tndindia.com/tag/quality-power/" },
+    { "title": "MoneyWorks4Me: Quality Power Electrical Equipments company info (52-week range)", "url": "https://www.moneyworks4me.com/indianstocks/small-cap/capital-goods-industrial-consumables/electric-equipment/quality-power-elect/company-info?from=more_info" }
+  ]
+}

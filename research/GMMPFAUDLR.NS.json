@@ -1,0 +1,56 @@
+{
+  "symbol": "GMMPFAUDLR.NS",
+  "name": "GMM Pfaudler Limited",
+  "asOf": "2026-12-20",
+  "business": "GMM Pfaudler makes glass-lined reactors and other corrosion-resistant equipment, plus mixing, filtration, drying and heat-exchange systems, for chemical and pharmaceutical plants, with factories in India, Europe and the Americas. Since the June 2026 quarter it reports through four global divisions and is taking more orders from semiconductors, defence, nuclear and critical minerals.",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026), consolidated",
+    "rows": [
+      { "item": "Revenue", "value": "₹1,065 cr", "change": "+18%" },
+      { "item": "EBITDA", "value": "₹110 cr (margin 10.3%, was about 13.5%)", "change": "-9%" },
+      { "item": "Net profit", "value": "₹35 cr", "change": "-7%" },
+      { "item": "Order intake", "value": "₹1,198 cr", "change": "+36%" },
+      { "item": "H1 FY27 revenue", "value": "₹1,989 cr", "change": "+17%" },
+      { "item": "H1 FY27 net profit", "value": "₹57 cr (EBITDA ₹204 cr, margin 10.2%)", "change": "+20%" }
+    ]
+  },
+  "points": [
+    { "title": "Record order book", "text": "Order backlog closed September 2026 at ₹2,446 cr, up 14% on the year, after the highest-ever quarterly order intake of ₹1,198 cr. India intake was about ₹483 cr and non-traditional industries (semiconductors, defence, nuclear, critical minerals) were 44% of Q2 orders." },
+    { "title": "Europe drags margins", "text": "Loss-making European entities lost about ₹43 cr at EBITDA level in H1 FY27. Excluding them, Q2 EBITDA would have been about ₹139 cr, a 15.9% margin, against the reported 10.3%." },
+    { "title": "Management guidance", "text": "For FY27 management guides double-digit revenue growth, a reported EBITDA margin of 10-11% and 14-15% for the core business. One concall summary reports an FY28 overall margin aim of 12.5-13% as the UK plant closes and work moves to Poland; another says FY28 numbers were deferred to an Investor Day." },
+    { "title": "Reason for rally", "text": "The share rose from a 52-week low of ₹735 on 11 June 2026 to about ₹1,599 on 18 December 2026 (high ₹1,644). Reports link the move to Q1 FY27 results on 6 August 2026 (net profit about ₹22 cr, up 118%), a record backlog disclosure in September, the reorganisation into four global divisions and the Q2 record order intake; no single confirmed trigger is given." },
+    { "title": "Valuation", "text": "Market cap is about ₹7,190 cr. Trailing P/E is about 112 on trailing net profit of about ₹61 cr, forward P/E about 55 and price to book about 5.5 (book value ₹288 a share). Screener lists peer P/Es of HLE Glascoat 91.7, Anup Engineering 57 and Kilburn Engineering 29." },
+    { "title": "Profit below peak", "text": "Consolidated net profit was ₹171 cr in FY24, ₹49 cr in FY25 and ₹52 cr in FY26, with a ₹11 cr loss in the December 2025 quarter. Return on capital fell from 22% in FY23 to 14% in FY26 and return on equity is about 6.7%." },
+    { "title": "Holding and debt", "text": "Promoters hold 25.18% with no shares pledged, and foreign institutions hold 13.22%, down from 22.15% in March 2024. Borrowings were ₹1,092 cr at September 2026 against cash of about ₹482 cr (net debt about ₹610 cr); net debt fell about ₹116 cr in H1 FY27 and the credit rating is reported as AA- stable." }
+  ],
+  "unverified": [
+    "All figures come from third-party summaries and data sites; the company's own results filing, investor presentation and concall transcript were not read.",
+    "Net profit change for Q2 FY27 is reported as -7% by one source and -11% by another; Screener's quarterly figures (₹38 cr to ₹35 cr) imply about -8%.",
+    "One source says Q2 EPS of ₹7.40 was up 16% on the year, while Screener shows EPS falling from ₹8.86 to ₹7.41; the difference may be profit before versus after minority interest and was not resolved.",
+    "The same article gives H1 FY27 revenue as ₹1,989 cr in one place and ₹2,289 cr in another; ₹1,989 cr matches the two quarters added together and is used here.",
+    "Trailing P/E conflicts: a Screener page read returned 61, while Stockanalysis shows 112 and price divided by Screener's trailing EPS of ₹14.25 also gives about 112; Value Research showed 102 on 3 December 2026.",
+    "FY28 margin guidance of 12.5-13% appears in one concall summary only; another summary says management gave no FY28 number.",
+    "The reason for the price rise is taken from a broker blog and results coverage, not from an exchange filing or a mainstream news report; that blog has stale price data on other pages.",
+    "Shares outstanding of 4.496 cr is from Stockanalysis (44.96 million) and matches market cap divided by price; it was not checked against the exchange shareholding filing.",
+    "The cause of the December 2025 quarter loss, capex plans, the Investor Day date and Pfaudler Inc's remaining stake were not found.",
+    "No governance or regulatory issue turned up in the searches, but no dedicated search of SEBI or exchange orders was made."
+  ],
+  "scenario": {
+    "sharesCr": 4.496,
+    "year": "FY28",
+    "profitsCr": [115, 140, 175],
+    "pes": [30, 55, 110],
+    "basis": "Profits are H1 FY27 net profit doubled (about ₹115 cr), Q2 FY27 net profit times four (₹140 cr) and roughly the FY24 peak of ₹171 cr; P/Es are a low case near cheaper peers, the forward multiple of about 55 and today's trailing multiple of about 110. These are illustrations, not forecasts."
+  },
+  "sources": [
+    { "title": "Screener: GMM Pfaudler Ltd consolidated financials", "url": "https://www.screener.in/company/GMMPFAUDLR/consolidated/" },
+    { "title": "Multibagg: GMM Pfaudler Q2 FY27 Revenue Rises 18% as Margins Decline", "url": "https://www.multibagg.ai/market-pulse/articles/gmm-pfaudler-q2-revenue-margins-cmw28kshi002f2mtknc4ea1cq" },
+    { "title": "Sovrenn: GMM Pfaudler Q2 FY27 Concall: Record Order Book of Rs 2,446 Cr and Outlook", "url": "https://www.sovrenn.com/knowledge/gmm-pfaudler-q2-fy27-concall-record-order-book-of-rs-2-446-cr-outlook" },
+    { "title": "Univest: Glass lined reactor stock rises 78 percent in 6 months", "url": "https://univest.in/blogs/glass-lined-reactor-stock-rises-78-percent-in-6-months" },
+    { "title": "Stockanalysis: GMM Pfaudler Statistics", "url": "https://stockanalysis.com/quote/nse/GMMPFAUDLR/statistics/" },
+    { "title": "Investywise: GMM Pfaudler reports Q2 FY27 consolidated revenue of ₹1,065 crore", "url": "https://www.investywise.com/gmm-pfaudler-q2-h1-fy27-financial-results-announced/" },
+    { "title": "Investing.com / GuruFocus: GMM Pfaudler Q2 2027 Earnings Call Highlights", "url": "https://ca.investing.com/news/company-news/gmm-pfaudler-ltd-bom505255-q2-2027-earnings-call-highlights-record-rs--4940824" },
+    { "title": "MarketsMojo: GMM Pfaudler shareholding", "url": "https://marketsmojo.motilaloswal.com//stocks-analysis/financial-shareholding/gmm-pfaudler-176863-0" },
+    { "title": "Value Research: GMM Pfaudler Ltd", "url": "https://www.valueresearchonline.com/stocks/42104/gmm-pfaudler-ltd/" }
+  ]
+}

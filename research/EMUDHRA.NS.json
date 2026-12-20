@@ -1,0 +1,81 @@
+{
+  "symbol": "EMUDHRA.NS",
+  "name": "eMudhra Limited",
+  "asOf": "2026-12-20",
+  "business": "eMudhra is a licensed certifying authority in India that issues digital signature certificates (trust services) and sells identity, eSign, authentication and PKI software to enterprises (enterprise solutions) in India and abroad. Enterprise solutions are about two-thirds of revenue and international markets about two-thirds of revenue.",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026), consolidated",
+    "rows": [
+      { "item": "Revenue from operations", "value": "₹206.99 cr", "change": "+19.7%" },
+      { "item": "EBITDA", "value": "₹51.3 cr (margin 24.5%)", "change": "+21.6%" },
+      { "item": "Net profit", "value": "₹33.4 cr", "change": "+26.3%" },
+      { "item": "Enterprise solutions revenue", "value": "about 66% of revenue", "change": "+36%" },
+      { "item": "H1 FY27 revenue", "value": "₹397.71 cr", "change": "+24.2%" },
+      { "item": "H1 FY27 net profit", "value": "₹64.91 cr", "change": "+29.4%" }
+    ]
+  },
+  "points": [
+    {
+      "title": "TLS key incident",
+      "text": "On 17 Oct 2026 a researcher showed that the private keys of eight eMudhra intermediate certificate authorities (created 30 Apr 2025) were weak and recoverable; eMudhra revoked them on 18 Oct. Mozilla, Google, Apple and Microsoft blocked them and are removing trust in eMudhra roots (Chrome and Firefox from 16 Nov 2026, Apple from 30 Nov 2026), and the company says the weak keys passed two audit cycles and has appointed KPMG as external reviewer."
+    },
+    {
+      "title": "Exit from public TLS",
+      "text": "On 22 Oct 2026 eMudhra said it will wind down its publicly trusted SSL/TLS certificate business, which it puts at about 1% of revenue (roughly ₹4 cr from the US TLS segment). One concall summary estimates about ₹25 cr of lost revenue over the next two quarters; management says India revenue and the signature, eSign and enterprise products are not affected."
+    },
+    {
+      "title": "FY27 outlook",
+      "text": "After the incident the company's FY27 outlook is reported as about ₹800 cr revenue and about ₹125 cr net profit, with a consolidated EBITDA margin of about 25% targeted from FY28. Trust services are projected to grow 10-12%, and no order book figure is published."
+    },
+    {
+      "title": "Sharp price swings",
+      "text": "The stock fell to about ₹382 on 5 Nov 2026 (down 36% in a month) after the incident, then hit a 10% upper circuit on 2 Dec 2026 after an Investor and Analyst Day and kept hitting circuits until about 10 Dec, closing at ₹646.55 on 16 Dec. It then fell to ₹614.25 on 17 Dec and ₹582.25 on 18 Dec (-4.99%); no company news was found for the 18 Dec fall, which followed a rise of roughly 70% from the November low."
+    },
+    {
+      "title": "Valuation",
+      "text": "At ₹582 the market cap is about ₹4,822 cr, with trailing P/E 39.4 and book value ₹118 per share (about 4.9 times book) per Screener. Screener peers: Protean eGov 38.3, Odyssey Tech 30.2, peer median 28.3; at the November low the trailing P/E was about 26."
+    },
+    {
+      "title": "Holding and debt",
+      "text": "Promoters hold 54.40% (Sep 2026) with no shares pledged, down from 57.70% in Dec 2023. Borrowings are about ₹18 cr (Sep 2026) and the company is net cash; FII holding is 3.53% and mutual funds 6.73%, both lower than a year earlier."
+    },
+    {
+      "title": "Returns and deals",
+      "text": "Return on capital employed has fallen from 28% in FY22 to 16% in FY26, and operating margin from 35-36% in FY22-23 to about 24%. In July 2025 it bought 51% of Cryptas International (Austria) and 100% of AI Cyberforge (US, $4.8 million); it raised ₹200 cr through a QIP in January 2024."
+    }
+  ],
+  "unverified": [
+    "Net profit for Q2 FY27 differs by source: ₹33.4-33.5 cr (+26.3% to +26.6%) in most reports versus ₹32.76 cr (+29.59%) in MarketsMojo, probably profit before versus after minority interest; the exchange filing was not checked.",
+    "EBITDA differs by source: ₹51.3 cr (24.5% margin) in most reports, ₹49.7 cr (24.0%) excluding other income, and a company-adjusted figure of about ₹53.5 cr.",
+    "The FY27 outlook of about ₹800 cr revenue and ₹125 cr net profit comes from one secondary article dated 9 Nov 2026; the outlook was revised again at the 2 Dec 2026 Investor Day and those numbers are behind a paywall and were not seen.",
+    "The outlook before the incident was not found, so the size of the cut is unknown.",
+    "No reported reason was found for the 4.99% fall on 18 Dec 2026; it may be profit-taking after the rally, but that is an inference, not a reported fact.",
+    "Market cap and P/E vary widely across sites because of the fast price moves (₹3,051 cr and 25.9 times on 5 Nov; ₹4,822 cr and 39.4 times on 18 Dec); the Screener figures at the 18 Dec close are used here.",
+    "Shares outstanding of 8.28 crore come from Finology and match market cap divided by price (4,822 / 582) and equity capital of ₹41.4 cr at ₹5 face value; not checked against the exchange shareholding filing.",
+    "No action by India's Controller of Certifying Authorities or any other Indian regulator was found, and the KPMG review outcome is not yet published.",
+    "Order book is not disclosed; 18 Dec close is ₹582.25 on INDmoney and Morningstar but ₹583.55 on Anand Rathi (likely NSE versus BSE)."
+  ],
+  "scenario": {
+    "sharesCr": 8.28,
+    "year": "FY28",
+    "profitsCr": [125, 160, 200],
+    "pes": [25, 32, 39],
+    "basis": "Profit: the reported FY27 outlook of about ₹125 cr held flat (also the trailing twelve-month profit of ₹124 cr), then about 28% and 60% above it as illustrative middle and high cases; P/E: about 26 at the November 2026 low, a middle value, and the trailing 39.4 at the 18 Dec 2026 close."
+  },
+  "sources": [
+    { "title": "Screener: eMudhra Ltd consolidated financials", "url": "https://screener.in/company/EMUDHRA/consolidated" },
+    { "title": "eMudhra: Statement on Recent Certificate Security Incident", "url": "https://emudhra.com/en/post/certificate-security-incident" },
+    { "title": "Multibagg: eMudhra Limited Cuts FY27 Outlook After TLS Incident", "url": "https://www.multibagg.ai/market-pulse/articles/emudhra-fy27-outlook-tls-incident-cmw9d4vbh00ak2mpheyi3hun3" },
+    { "title": "Sovrenn: eMudhra Q2 FY27 Concall: Rs 207 Cr Revenue and Strong Enterprise Growth and Outlook", "url": "https://www.sovrenn.com/knowledge/emudhra-q2-fy27-concall-rs-207-cr-revenue-strong-enterprise-growth-outlook" },
+    { "title": "MarketsMojo: eMudhra Q2 FY27: Strong Growth Momentum Continues Despite Sharp Stock Correction", "url": "https://www.marketsmojo.com/news/result-analysis/emudhra-q2-fy27-strong-growth-momentum-continues-despite-sharp-stock-correction-4252824" },
+    { "title": "TradingView / Moneycontrol: eMudhra shares hit 10% upper circuit as company revises FY27 profit outlook after TLS incident", "url": "https://www.tradingview.com/news/moneycontrol:cab67b0af094b:0-emudhra-shares-hit-10-upper-circuit-as-company-revises-fy27-profit-outlook-after-tls-incident/" },
+    { "title": "BleepingComputer: Mozilla, Google, Apple block compromised eMudhra CA certificates", "url": "https://www.bleepingcomputer.com/news/security/mozilla-google-apple-block-compromised-emudhra-ca-certificates/" },
+    { "title": "CyberScoop: eMudhra kills its certificate business after researchers cracked its private keys in under a second", "url": "https://cyberscoop.com/emudhra-shuts-down-certificate-business-weak-private-keys/" },
+    { "title": "Microsoft MSRC: Microsoft's response to compromised eMudhra certificate authority keys", "url": "https://www.microsoft.com/en-us/msrc/blog/2026/10/microsoft-response-to-compromised-emudhra-certificate-authority-keys" },
+    { "title": "INDmoney: eMudhra Ltd Share Price Today", "url": "https://www.indmoney.com/stocks/emudhra-ltd-share-price" },
+    { "title": "Anand Rathi: eMudhra Share Price History", "url": "https://anandrathi.com/stocks/emudhra-ltd/share-price-history" },
+    { "title": "Finology Ticker: eMudhra company page", "url": "https://ticker.finology.in/company/EMUDHRA" },
+    { "title": "eMudhra: Investor Relations", "url": "https://emudhra.com/en/investors" },
+    { "title": "Business Standard: eMudhra hits fresh high; zooms 60% in 2 months on healthy outlook", "url": "https://www.business-standard.com/markets/news/emudhra-hits-fresh-high-zooms-60-in-2-months-on-healthy-outlook-124032100211_1.html" }
+  ]
+}

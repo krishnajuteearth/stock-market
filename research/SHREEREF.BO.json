@@ -1,0 +1,76 @@
+{
+  "symbol": "SHREEREF.BO",
+  "name": "Shree Refrigerations Limited",
+  "asOf": "2026-12-20",
+  "business": "Shree Refrigerations makes chillers, HVAC and refrigeration systems, mainly for Indian Navy ships and other marine and defence use, with some industrial and commercial work. It listed on the BSE SME platform in 2025 and reports results half-yearly.",
+  "results": {
+    "period": "H1 FY27 (half year ended 30 Sep 2026), standalone; SME companies report half-yearly, not quarterly",
+    "rows": [
+      { "item": "Revenue from operations", "value": "₹93.2 cr", "change": "+84.9%" },
+      { "item": "EBITDA", "value": "₹12.7 cr", "change": "+123.6%" },
+      { "item": "EBITDA margin", "value": "13.6%", "change": "+235 bps (from 11.2%)" },
+      { "item": "Net profit", "value": "₹6.8 cr", "change": "+360.9%" },
+      { "item": "Net profit margin", "value": "7.3%", "change": "+438 bps (from 2.9%)" },
+      { "item": "EPS (standalone)", "value": "₹1.91", "change": "from ₹0.48" }
+    ]
+  },
+  "points": [
+    {
+      "title": "Weaker than prior half",
+      "text": "Against the year-ago half the numbers are up sharply, but against H2 FY26 they are down: revenue ₹93 cr vs ₹103 cr, operating margin 14% vs 26%, and net profit about ₹7 cr vs about ₹20 cr. Cost of goods sold rose 105% year on year, faster than revenue."
+    },
+    {
+      "title": "Order book shrank",
+      "text": "The unexecuted order book was about ₹199 cr at 30 Sep 2026, roughly 1.3 times FY26 revenue, down from about ₹270 cr at the start of the year as per the concall summary. Management said order releases have been continuous since September."
+    },
+    {
+      "title": "Management guidance",
+      "text": "On the H1 FY27 call management described about 40% revenue growth as an aspiration and guided to an EBITDA margin of 20-22% for FY27, which needs a much stronger second half than the 13.6% reported in H1. Data-centre cooling work is not included in guidance."
+    },
+    {
+      "title": "Cash flow and working capital",
+      "text": "Operating cash flow was negative ₹42 cr in H1 FY27, which management attributed to building inventory ahead of commodity price rises; it expects this to turn positive by the end of FY27. Working capital days are around 400 against a target of about 350, and Screener shows debtor days of 251."
+    },
+    {
+      "title": "Valuation and peers",
+      "text": "At ₹285 on 18 Dec 2026 the market cap is about ₹1,019 cr, trailing P/E about 38 and price to book about 4.5 (book value ₹63.5 per share). Screener's peer table shows P/E of 60 for CFF Fluid, 74 for Marine Electricals, 45 for Krishna Defence and 30 for Garden Reach; Shree's ROCE of about 13.5% is the lowest of these except Avantel."
+    },
+    {
+      "title": "Holding and debt",
+      "text": "Promoters held 44.39% at 30 Sep 2026, slightly down from 44.60% a year earlier, with no pledge reported. Borrowings were about ₹48 cr at Sep 2026 (₹39 cr at Mar 2026), debt to equity about 0.2; CARE upgraded the bank facility rating to investment grade in September 2026 on ₹90 cr of rated facilities."
+    },
+    {
+      "title": "Price move",
+      "text": "The stock hit a 52-week high of ₹438.95 on 8 Sep 2026 and closed at ₹285 on 18 Dec 2026, about 35% below that. No news report or company filing giving a specific reason for the fall was found; the H1 results on 29 Oct 2026 showed lower profit and margin than the prior half, a smaller order book and negative operating cash flow."
+    }
+  ],
+  "unverified": [
+    "No source states why the share price fell about 26% in three months; any link to the H1 FY27 results is not reported anywhere and is not confirmed.",
+    "Trailing P/E differs by source: Screener and StockAnalysis show about 38 (on trailing twelve month EPS of ₹7.50), while Rupeezy showed 47.5 on 23 Nov 2026 (on FY26 EPS of ₹6.02).",
+    "Order book at 30 Sep 2026 is given as ₹198.9 cr in the press release coverage and ₹198.6 cr in the concall summary; the split between naval and other customers was not found.",
+    "H1 FY26 EBITDA margin is 11.2% in the press release coverage, but the concall summary quotes 'around 13-14%' for the same period.",
+    "Net profit is ₹6.8 cr vs ₹1.5 cr in most sources and ₹6.89 cr vs ₹1.57 cr in one outlet; ROCE is 13.5% on Screener, 15.5% on StockAnalysis and '14-15%' per management.",
+    "All result figures are standalone; consolidated H1 FY27 figures and details of any subsidiaries were not found.",
+    "Promoter holding of 44.39% (Screener) differs from 'insider ownership' of 50.6% on StockAnalysis, which probably uses a wider definition; the full shareholding split found in search did not add up to 100%.",
+    "Shares outstanding of 3.58 crore is from StockAnalysis (35.80 million) and matches market cap divided by price; it was not checked against the BSE shareholding filing.",
+    "The original BSE filing, the investor presentation and the full concall transcript were not read; figures come from news coverage and data aggregators.",
+    "The 40% growth figure is described variously as an aspiration, a CAGR and an FY27 number in the same concall summary; the exact wording was not verified.",
+    "The exact CARE rating grade, the capex spent on Unit-2 and the amount of Maharashtra subsidy receivable were not found."
+  ],
+  "scenario": {
+    "sharesCr": 3.58,
+    "year": "FY28",
+    "profitsCr": [27, 40, 55],
+    "pes": [20, 30, 38],
+    "basis": "Profits are illustrative: ₹27 cr is the trailing twelve month net profit held flat, ₹40 cr and ₹55 cr are middle and high cases assuming management's stated 40% revenue growth aspiration with partial or full margin recovery; P/E values are a low case, a middle case and about today's trailing multiple of 38."
+  },
+  "sources": [
+    { "title": "Screener: Shree Refrigerations Ltd (standalone financials, peers, shareholding)", "url": "https://www.screener.in/company/544458/" },
+    { "title": "Arthneeti: Shree Refrigerations Limited H1 FY27 Net Profit Up 360.9%; CARE Upgrades Rating", "url": "https://www.arthneeti.com/announcements/shree-refrigerat-announcement-under-regulation-30-lodr-press-release-media-release-29-oct-2026" },
+    { "title": "Multibagg: Shree Refrigerations H1 FY27 Revenue Rises 84.9% to Rs 93.2 Crore", "url": "https://www.multibagg.ai/market-pulse/articles/shree-refrigerations-h1-fy27-results-cmw1y6l7v002t2vphs685w984" },
+    { "title": "Sovrenn: Shree Refrigerations Q2 FY27 Concall: 40% Revenue Growth Guidance & Outlook", "url": "https://www.sovrenn.com/knowledge/shree-refrigerations-q2-fy27-concall-40-revenue-growth-guidance-outlook" },
+    { "title": "StockAnalysis: Shree Refrigerations Limited (BOM:544458) statistics", "url": "https://stockanalysis.com/quote/bom/544458/statistics/" },
+    { "title": "Rupeezy: Shree Refrigerations Ltd share price and ratios", "url": "https://rupeezy.in/stocks/shree-refrigerations-ltd" },
+    { "title": "SME Street: Shree Refrigerations net profit jumps 360.9% in H1 FY27", "url": "https://smestreet.in/infocus/shree-refrigerations-net-profit-jumps-3609-in-h1-fy27-12765132" }
+  ]
+}

@@ -10,6 +10,8 @@ import { alertState, diffAlerts } from '../lib/alerts.js';
 import { parse, stringify } from '../lib/csv.js';
 import { scan, rank } from '../lib/scanner.js';
 import { review, rankReviews, exitLevels } from '../lib/strategy.js';
+import { scenarioTable } from '../lib/research.js';
+import { trailingReturn, momentumBacktest } from '../lib/trends.js';
 
 const DAY = 864e5;
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -204,4 +206,37 @@ test('exit levels come from past closes and your cost', () => {
   const short = exitLevels(bars.slice(0, 30), { price: 100, avgPrice: 200 }, { stopLossPct: 25 });
   assert.deepEqual(short.map((x) => x.rule), ['20-day low', 'Loss limit (-25% on cost)']);
   assert.equal(short[1].hit, true);
+});
+
+test('scenario table: implied price is profit x P/E / shares', () => {
+  const t = scenarioTable({ sharesCr: 20, profitsCr: [100, 200], pes: [30, 60] }, 400, 250);
+  assert.deepEqual(t.map((r) => r.cells.map((c) => c.price)), [[150, 300], [300, 600]]);
+  close(t[0].cells[0].changePct, -62.5);
+  assert.equal(t[0].cells[0].belowCost, true);
+  assert.equal(t[1].cells[1].belowCost, false);
+  // no table for a missing note, loss-making inputs or unknown share count
+  assert.equal(scenarioTable(null, 400, 250), null);
+  assert.equal(scenarioTable({ sharesCr: 20, profitsCr: [-5], pes: [30] }, 400, 250), null);
+  assert.equal(scenarioTable({ sharesCr: 0, profitsCr: [5], pes: [30] }, 400, 250), null);
+});
+
+test('trend rule: ranks by past return and replays the pick on past periods', () => {
+  close(trailingReturn([100, 110, 121], 2), 21);
+  assert.equal(trailingReturn([100, 110], 2), null);
+
+  // 30 bars: W keeps rising 1% a day, L keeps falling, two flat stocks; R rises then reverses.
+  const bars = (f) => Array.from({ length: 31 }, (_, i) => ({ t: i * DAY, c: f(i) }));
+  const h = { W: bars((i) => 100 * 1.01 ** i), L: bars((i) => 100 * 0.99 ** i), F1: bars(() => 50), F2: bars(() => 70) };
+  const r = momentumBacktest(h, { lookback: 10, hold: 10, top: 1 });
+  assert.equal(r.periods.length, 2); // picks made 10 and 20 bars ago
+  assert.equal(r.periods[0].at, 20 * DAY);
+  close(r.periods[0].topPct, (1.01 ** 10 - 1) * 100, 1e-6); // W was picked and kept rising
+  assert.deepEqual([r.summary.count, r.summary.beat, r.summary.lost], [2, 2, 0]);
+
+  // a past winner that then falls shows up as a losing period: the rule is not a forecast
+  const rev = momentumBacktest({ ...h, W: bars((i) => (i <= 20 ? 100 + 10 * i : 300 - 20 * (i - 20))) }, { lookback: 10, hold: 10, top: 1 });
+  assert.ok(rev.periods[0].topPct < 0 && rev.summary.lost === 1);
+
+  // too few stocks, or too little history: no result rather than a misleading one
+  assert.equal(momentumBacktest({ W: h.W }, { lookback: 10, hold: 10, top: 1 }).summary, null);
 });

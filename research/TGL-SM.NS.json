@@ -1,0 +1,77 @@
+{
+  "symbol": "TGL-SM.NS",
+  "name": "Teerth Gopicon Limited",
+  "asOf": "2026-12-20",
+  "business": "Civil and electrical EPC contractor, incorporated in 2019, working mainly on roads, sewerage and water distribution projects for government bodies in Madhya Pradesh. Listed on NSE SME Emerge in April 2024 at an issue price of ₹111; registered office in Ahmedabad.",
+  "results": {
+    "period": "FY25 (year ended 31 Mar 2025) - the last full-year figures found. Results for the half year ended 30 Sep 2026 have NOT been filed, and no FY26 figures were found.",
+    "rows": [
+      { "item": "Revenue (FY25)", "value": "about ₹118 cr (total income ₹118.55 cr)", "change": "about +12% (FY24 about ₹105 cr)" },
+      { "item": "Operating profit (FY25)", "value": "about ₹25 cr", "change": "about +39% (FY24 about ₹18 cr)" },
+      { "item": "Operating margin (FY25)", "value": "about 21%", "change": "FY24 about 17%" },
+      { "item": "Net profit (FY25)", "value": "₹12.84 cr", "change": "FY24 about ₹12 cr" },
+      { "item": "H1 FY27 (Apr-Sep 2026)", "value": "Not filed", "change": "" }
+    ]
+  },
+  "points": [
+    {
+      "title": "No split or bonus",
+      "text": "No stock split, bonus, rights issue or dividend is recorded since listing, and the face value is still ₹10, so none of the fall is mechanical. The all-time high was ₹774 on 10 Sep 2024; ₹7.95 on 18 Dec 2026 is the all-time low, about 99% below the high and about 97.5% below a ₹320 purchase price."
+    },
+    {
+      "title": "Forged guarantee case",
+      "text": "The CBI registered three FIRs on 9 May 2025, on the Madhya Pradesh High Court's direction, alleging the company submitted eight forged Punjab National Bank guarantees worth about ₹183 crore to win three Madhya Pradesh Jal Nigam projects worth ₹974 crore in 2023. CBI searched 23 locations in June 2025, and later reports say managing director Mahesh Kumbhani was arrested around September 2025."
+    },
+    {
+      "title": "ED attachment",
+      "text": "On 17 Apr 2026 the Enforcement Directorate provisionally attached properties worth about ₹10.80 crore in Ahmedabad and Indore under the money-laundering law. Reports of the ED case put the forged guarantees at ₹202.01 crore (Madhya Pradesh Jal Nigam and Rajasthan Renewable Energy Corporation) and say about ₹22.12 crore was diverted from company accounts to accounts including those of the promoter family."
+    },
+    {
+      "title": "Insolvency process",
+      "text": "NCLT Ahmedabad admitted the company into corporate insolvency on 10 Aug 2026 on an operational creditor's petition of roughly ₹1 crore; the board was suspended and CA Ajit Gyanchand Jain appointed interim resolution professional. NCLAT stayed that order on 14 Oct 2026 until the next hearing on 23 Nov 2026, after suspended directors argued the debt is below the ₹1 crore threshold."
+    },
+    {
+      "title": "No auditor, no results",
+      "text": "Statutory auditor S G Marathe and Co. resigned on 22 Jan 2026 (the previous auditor, S. Misra and Associates, had resigned a year earlier on 22 Jan 2025) and no replacement was in place. Results for the half year ended 30 Sep 2026 were not filed; the resolution professional says former management has not handed over the books and has applied to NCLT for directions."
+    },
+    {
+      "title": "NSE action notice",
+      "text": "NSE issued a review notice on 20 Nov 2026 asking the company to comply or pay a fine within 15 days, failing which the whole promoter shareholding can be frozen and the shares moved to trade-for-trade. The resolution professional asked on 24 Nov 2026 for no penalty, citing the insolvency moratorium; the outcome was not found."
+    },
+    {
+      "title": "Valuation and holding",
+      "text": "Market value is about ₹9.5 crore on roughly 1.20 crore shares, about 0.17 times the last reported book value of ₹47.4 a share, but that book value is from March 2025 and is unaudited since. Promoter holding was 63.37% at March 2026 (64.82% in September 2025); other events include CFO Sagar Shah's resignation and Indore Smart City terminating a letter of acceptance, both in October 2025."
+    }
+  ],
+  "unverified": [
+    "The surveillance stage (ASM, GSM or trade-for-trade) was not confirmed on NSE's own site; a broker showing the series as ST is consistent with SME trade-for-trade, and price moves of just under 2% a day suggest a tight price band, but neither was checked against an NSE circular.",
+    "What NCLAT decided at the 23 Nov 2026 hearing was not found, so it is not known whether the insolvency process is currently stayed or running.",
+    "Whether NSE has actually imposed the fine, frozen promoter shares or moved the stock to trade-for-trade after its 20 Nov 2026 notice was not found; one summary also gives two different quarters (June and September 2026) for that notice.",
+    "Half-year results for H1 FY26 (board meeting 14 Nov 2025) and audited FY26 results were not found on any site; it is not confirmed whether FY26 results were ever filed.",
+    "Forged bank guarantee value differs by source: about ₹183 to ₹184 crore in the CBI reports and ₹202.01 crore in reports of the ED case, which covers an additional Rajasthan agency.",
+    "The insolvency debt is disputed: the petition states ₹99.36 lakh, appellants cite invoices of ₹1.0068 crore less ₹25 lakh paid, and the name of the petitioning creditor was not confirmed (Kataria Plastics Pvt. Ltd. appears as a respondent in the appeal).",
+    "Borrowings at March 2025 read as ₹39 crore on one Screener view and ₹24 crore on the consolidated view; not reconciled. Current debt, order book and any promoter pledge are unknown.",
+    "The exact shares outstanding were not taken from an exchange filing; 1.20 crore is derived from market value ₹9.54 crore at ₹7.95 and equity capital of ₹12 crore at ₹10 face value.",
+    "Absence of a split or bonus rests on Trendlyne's corporate-action record and the ₹10 face value on Screener; Yahoo Finance returned only one day of price history, so it could not be used as a cross-check.",
+    "The current status of the CBI and ED cases (charge sheets, bail, court findings) was not found; the allegations above are not court findings.",
+    "The primary NSE filing for the committee of creditors notice could not be opened, so insolvency details come from news summaries of the filings.",
+    "Scenario table is left empty because there are no current audited financials, no auditor, no guidance and the company is in an insolvency process, so any profit figure would be invented."
+  ],
+  "scenario": null,
+  "sources": [
+    { "title": "Screener: Teerth Gopicon Ltd", "url": "https://www.screener.in/company/TGL/" },
+    { "title": "Screener: Teerth Gopicon Ltd (consolidated, announcements)", "url": "https://www.screener.in/company/TGL/consolidated/" },
+    { "title": "Trendlyne: Teerth Gopicon corporate actions", "url": "https://trendlyne.com/equity/corporate-actions/TGL/2186418/teerth-gopicon-ltd" },
+    { "title": "TradingView: TGL stock price, all-time high and news", "url": "https://in.tradingview.com/symbols/NSE-TGL/" },
+    { "title": "Multibagg: Teerth Gopicon seeks NSE pause on fines and trading curbs", "url": "https://www.multibagg.ai/market-pulse/articles/teerth-gopicon-seeks-nse-relief-announcement-cmwv96ulc001l2xlgnjeeyys3" },
+    { "title": "Multibagg: Teerth Gopicon misses September results amid records dispute", "url": "https://www.multibagg.ai/market-pulse/articles/teerth-gopicon-september-results-default-announcement-cmwm3v6bt000v2mr9u4xhe8up" },
+    { "title": "Multibagg: Teerth Gopicon admission order stayed pending November 23", "url": "https://www.multibagg.ai/market-pulse/articles/teerth-gopicon-admission-order-stay-announcement-cmwm3v7kc000w2mr9upmql4ad" },
+    { "title": "Multibagg: Teerth Gopicon share price slips to ₹16.75", "url": "https://www.multibagg.ai/market-pulse/articles/teerth-gopicon-share-price-levels-cmtx1k3t8000i31ppcas7dcyi" },
+    { "title": "MarketScreener (Reuters): India's ED attaches properties worth 108 mln rupees over fraud probe involving Teerth Gopicon and its promoters", "url": "https://in.marketscreener.com/news/india-s-ed-attaches-properties-worth-108-mln-rupees-over-investigation-into-fraud-involving-teerth-g-ce7e50d2d180f223" },
+    { "title": "DeshGujarat: ED attaches ₹10.80 crore assets in Ahmedabad, Indore in TGL bank guarantee fraud case", "url": "https://deshgujarat.com/2026/04/19/ed-attaches-%E2%82%B910-80-crore-assets-in-ahmedabad-indore-in-tgl-bank-guarantee-fraud-case/" },
+    { "title": "The Hawk: CBI files FIR over Rs 184 crore bogus bank guarantees given to MP govt agency", "url": "https://www.thehawk.in/news/india/cbi-files-fir-over-rs-184-crore-bogus-bank-guarantees-given-to-mp-govt-agency" },
+    { "title": "The Hawk: CBI busts Rs 183 crore fake bank guarantee scam, PNB official among two arrested", "url": "https://www.thehawk.in/news/india/cbi-busts-rs-183-crore-fake-bank-guarantee-scam-pnb-official-among-two-arrested" },
+    { "title": "Business Standard: Teerth Gopicon Ltd share price (all-time high ₹774 on 10 Sep 2024)", "url": "https://www.business-standard.com/markets/teerth-gopicon-ltd-share-price-92762.html" },
+    { "title": "NSE filing: Resignation of statutory auditor, 22 Jan 2025", "url": "https://nsearchives.nseindia.com/corporate/TEERTHGOPICON_22012025193323_regulation_30_resignation_of_auditor.pdf" }
+  ]
+}

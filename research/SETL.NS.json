@@ -1,0 +1,51 @@
+{
+  "symbol": "SETL.NS",
+  "name": "Standard Engineering Technology Limited",
+  "asOf": "2026-12-20",
+  "business": "Makes process equipment for pharma and chemical plants (formerly Standard Glass Lining Technology). In 2026 it moved into AI data-centre engineering by buying into GScale Energy.",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026)",
+    "rows": [
+      { "item": "Revenue", "value": "₹296.6 cr", "change": "+62.3%" },
+      { "item": "EBITDA", "value": "₹51.4 cr (17.3% margin)", "change": "+79.7%" },
+      { "item": "Net profit", "value": "₹28.2 cr", "change": "+37.9%" },
+      { "item": "H1 revenue", "value": "₹544.3 cr", "change": "+53%" },
+      { "item": "H1 net profit", "value": "₹54.9 cr", "change": "+32.2%" }
+    ]
+  },
+  "points": [
+    { "title": "Profit lags revenue", "text": "Net profit grew about half as fast as EBITDA; one analysis puts this down to lower interest income." },
+    { "title": "FY27 guidance", "text": "About ₹1,450 crore revenue (₹1,200 crore core plus ₹250 crore from GScale), per secondary summaries of the Q2 call. That needs roughly ₹906 crore in H2 against ₹544 crore in H1. No FY28 guidance yet." },
+    { "title": "Margins", "text": "Management talks of 17 to 18% EBITDA overall and 20 to 25% for GScale." },
+    { "title": "Valuation", "text": "At ₹552 the market cap is about ₹11,100 crore on roughly 20.19 crore shares. Screener shows a trailing P/E near 120 and price-to-book about 12, against a peer median near 4.5." },
+    { "title": "Promoter pledge", "text": "Promoters hold 60.47% (Sep 2026), with about 21% of that reported as pledged." },
+    { "title": "Return on capital", "text": "Screener's ROCE series falls from 47% (FY21) to about 9% (FY26). Debt is low, with debt-to-equity around 0.06 to 0.11." },
+    { "title": "GScale deal", "text": "Most reports say up to 51% for ₹190 crore (₹125 crore cash, ₹65 crore share swap), which would add new shares. One source says the stake is 33.55% today, pending approvals." }
+  ],
+  "unverified": [
+    "Nothing was checked against NSE/BSE filings or the original call transcript; figures are from news and aggregator sites.",
+    "Order book: the MD said almost ₹1,000 crore on the Q2 call, another summary says about ₹1,400 crore.",
+    "GScale deal value: one report says ₹487 crore instead of ₹190 crore.",
+    "P/E differs widely between sites (30 to 239), likely from different dates and standalone versus consolidated numbers.",
+    "No named reason was found for the 10% rise on 18 Dec 2026; GScale revenue was expected to start around 15 Dec but this was not confirmed.",
+    "FY26 full-year profit, receivables, working capital and customer concentration were not found."
+  ],
+  "scenario": {
+    "sharesCr": 20.19,
+    "year": "FY28",
+    "profitsCr": [150, 200, 250],
+    "pes": [30, 50, 75],
+    "basis": "₹150 crore is roughly the FY27 revenue guidance at H1's 10% net margin, held flat; ₹200 and ₹250 crore are higher cases. P/E 75 is about what today's price pays for that ₹150 crore; 30 and 50 are lower multiples. Ignores new shares from the GScale swap."
+  },
+  "sources": [
+    { "title": "GuruFocus: Q2 FY27 earnings call highlights", "url": "https://www.gurufocus.com/news/9196602/standard-engineering-technology-ltd-nsesetl-q2-2027-earnings-call-highlights-revenue-jumps-62-as-order-book-nears-inr1000-crore-and-gscale-data-center-bet-takes-shape" },
+    { "title": "Outlook Business: Q2 FY27 results", "url": "https://www.outlookbusiness.com/spotlight/news-wire/standard-engineering-technology-q2-fy27-net-profit-rises-38-to-rs-282-crore-revenue-surges-62-to-rs-2966-crore" },
+    { "title": "Sovrenn: Q2 FY27 concall, ₹1,450 cr guidance", "url": "https://www.sovrenn.com/knowledge/standard-engineering-technology-q2-fy27-concall-rs-1450-cr-revenue-guidance-outlook" },
+    { "title": "Screener: SETL consolidated", "url": "https://www.screener.in/company/SETL/consolidated/" },
+    { "title": "Finology: SETL", "url": "https://ticker.finology.in/company/SETL" },
+    { "title": "ipo.plus: SETL fundamentals", "url": "https://ipo.plus/stocks/SETL" },
+    { "title": "Business Standard: board nod for GScale stake", "url": "https://www.business-standard.com/markets/capital-market-news/standard-engg-climbs-as-board-nod-to-acquire-majority-stake-in-gscale-energy-126062500444_1.html" },
+    { "title": "ScanX: 51% of GScale for ₹190 crore", "url": "https://scanx.trade/stock-market-news/companies/standard-engineering-technology-board-approves-acquisition-of-up-to-51-stake-in-gscale-energy-for-190-crore/43912545" },
+    { "title": "Whalesbook: 51% of GScale for ₹487 crore", "url": "https://www.whalesbook.com/corporate-news/English/technology/Standard-Engineering-Technology-buys-51percent-stake-in-GScale-Energy-for-indian-rupee487-crore/6a4190ea7465030c38bb4e02" }
+  ]
+}

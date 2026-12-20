@@ -1,0 +1,57 @@
+{
+  "symbol": "EIEL.NS",
+  "name": "Enviro Infra Engineers Limited",
+  "asOf": "2026-12-20",
+  "business": "Designs, builds, operates and maintains water and wastewater treatment plants (sewage treatment, water supply schemes, common effluent plants) for government bodies on EPC and hybrid annuity (HAM) contracts. Since FY26 it has added a renewable energy arm (solar, wind and battery storage EPC, plus its own power projects) that made up about 29% of first-half FY27 revenue.",
+  "results": {
+    "period": "Q2 FY27 (quarter ended 30 Sep 2026), consolidated",
+    "rows": [
+      { "item": "Revenue from operations", "value": "₹363.8 cr", "change": "+60.0%" },
+      { "item": "EBITDA (excluding other income)", "value": "₹74.9 cr", "change": "+15.3%" },
+      { "item": "EBITDA margin", "value": "20.58%", "change": "down from 28.56%" },
+      { "item": "Net profit", "value": "₹39.5 cr", "change": "-20.2%" },
+      { "item": "H1 FY27 revenue", "value": "₹723.0 cr", "change": "+54.4%" },
+      { "item": "H1 FY27 net profit", "value": "₹84.7 cr", "change": "-7.9%" }
+    ]
+  },
+  "points": [
+    { "title": "Sales up, profit down", "text": "Q2 FY27 revenue rose 60% to ₹363.8 cr but net profit fell 20% to ₹39.5 cr, and net margin dropped to 10.6% from 20.5% a year earlier. Reasons reported: more low-margin renewables work, higher input costs, higher interest and depreciation, acquisition accounting, and reversal of EPC profit on power projects built for group companies." },
+    { "title": "Order book", "text": "Order book was ₹6,778 cr at 30 Sep 2026, split almost evenly: ₹3,439 cr water and wastewater (EPC ₹2,106 cr, HAM ₹346 cr, long-term O&M ₹987 cr) and ₹3,340 cr renewables. That is about 4.8 times trailing twelve-month revenue of roughly ₹1,400 cr." },
+    { "title": "FY27 guidance", "text": "Management kept its FY27 revenue target of ₹2,000 cr, which needs about ₹1,300 cr in the second half against ₹723 cr in the first half. Profit guidance has been lowered through the year: about ₹270-280 cr in May 2026, ₹260-270 cr in August, and ₹240-250 cr reported after Q2, with EBITDA margin guidance now 19-21% versus 24% achieved in FY26." },
+    { "title": "Debt rising", "text": "Borrowings rose from ₹234 cr (Mar 2025) to ₹422 cr (Mar 2026) and about ₹704-707 cr (Sep 2026). Debt-to-equity is about 0.53; management said it targets 0.3 or lower by March 2027 and expects operating cash flow to turn positive by Q4." },
+    { "title": "Working capital stretch", "text": "FY26 operating cash flow was negative ₹63 cr and the working capital cycle was 166 days, mainly from unbilled revenue (195 days) on AMRUT projects where government fund releases were delayed. Management's target is 90-100 days." },
+    { "title": "Wind EPC acquisition", "text": "The company bought a wind EPC business (reported as Suyog Urja Limited, 1,200 MW execution experience) for a reported ₹311 cr, of which ₹200 cr is deferred and carries interest. Its recent wins include wind EPC letters of intent of ₹224 cr (180 MW, from Tata Power Renewable) and ₹228 cr (100 MW Ajani project)." },
+    { "title": "Valuation and holding", "text": "At ₹162 (18 Dec 2026) market cap is about ₹2,850 cr, trailing P/E 16.4 and price to book about 2.2 (book value ₹74.8); listed water peers on Screener range from 12.5 (Denta Water) to 27.6 (Va Tech Wabag) with a median of 23.6. Promoters hold 70.23% (Sep 2026), ROCE is 20.2%, no dividend is paid, and the share is down about 25% over one year (52-week range about ₹135 to ₹247)." }
+  ],
+  "unverified": [
+    "All figures come from news sites and data aggregators (Screener, Investywise, Multibagg, Powerpeak Digest, Sovrenn); the company's own BSE/NSE filing, investor presentation and concall transcript were not opened.",
+    "FY27 profit guidance conflicts between sources: ₹270-280 cr (May 2026 article), ₹260-270 cr (Q1 FY27 concall summary) and ₹240-250 cr described as 'maintained' (Nov 2026 article); the Sovrenn Q2 concall summary does not mention profit guidance at all.",
+    "EBITDA margin guidance is stated differently across sources: 21-22% (May 2026), 19-20% (Q1 FY27) and 19-21% (Q2 FY27).",
+    "The acquired wind company's name is spelled three ways (Suyog Urja, Suryo Bhurja, Pio Burja) and it is unclear whether Q2's 'controlling stake' acquisition is the same deal; the ₹311 cr price and ₹200 cr deferred payment come from one article only, and the stake percentage was not found.",
+    "Kotak Neo reports Q2 EBITDA as ₹83.22 cr (probably including other income) against ₹74.9 cr elsewhere, and Univest reports net profit of ₹37.04 cr, which appears to be the standalone figure (standalone net profit ₹36.9 cr per another source).",
+    "Shares outstanding (17.59 cr) is derived from Screener's market cap divided by price and matches equity capital of ₹176 cr at ₹10 face value; it was not read from a filing, and the reported quarterly EPS of ₹2.36 does not divide cleanly into ₹39.5 cr profit with this share count.",
+    "Promoter share pledge was not shown on the pages read, so pledge status is not confirmed.",
+    "FY28 revenue of about ₹2,500-2,600 cr is a directional comment from an earlier concall summary, not formal guidance.",
+    "No governance or regulatory issue was found, but no dedicated search of SEBI or exchange orders was done; one article mentions a past missed guidance and a re-bidding incident without detail.",
+    "No single news event explaining the one-year share price fall was found; the Q2 profit decline and guidance cuts are the facts reported alongside it.",
+    "The ₹704 cr borrowings figure is described as 'up 67%' without a stated base period; Screener shows ₹707 cr."
+  ],
+  "scenario": {
+    "sharesCr": 17.59,
+    "year": "FY28",
+    "profitsCr": [180, 245, 330],
+    "pes": [10, 16, 24],
+    "basis": "Profits: trailing twelve-month net profit of about ₹181 cr held flat, the midpoint of the latest reported FY27 guidance (₹240-250 cr), and about 13% net margin on the directional FY28 revenue of ₹2,500-2,600 cr; P/Es: an illustrative low of 10, today's trailing multiple of about 16, and the water-sector peer median of about 24 on Screener."
+  },
+  "sources": [
+    { "title": "Screener: Enviro Infra Engineers Ltd consolidated financials, shareholding and peers", "url": "https://www.screener.in/company/EIEL/consolidated/" },
+    { "title": "Investywise: Enviro Infra reports 54.4% revenue growth to ₹7,230 million in H1 FY27", "url": "https://www.investywise.com/enviro-infra-engineers-limited-financial-results-for-q2-fy27/" },
+    { "title": "Powerpeak Digest: Enviro Infra Engineers Q2 revenue rises 60% as profit falls 20.22%", "url": "https://powerpeakdigest.com/enviro-infra-engineers-q2-fy27-order-book/" },
+    { "title": "Multibagg: Enviro Infra Engineers Limited Q2 Revenue Rises 60%, PAT Falls 20%", "url": "https://www.multibagg.ai/market-pulse/articles/enviro-infra-q2-revenue-growth-cmwd898pw000z2wqpeibjvf6h" },
+    { "title": "Multibagg: Enviro Infra Engineers in FY26: Bigger order book, renewables entry, and a working capital reality check", "url": "https://www.multibagg.ai/market-pulse/articles/eiel-fy26-95288" },
+    { "title": "Sovrenn: Enviro Infra Engineers concall summaries", "url": "https://www.sovrenn.com/concall-summary/enviro-infra-engineers" },
+    { "title": "Kotak Neo: Enviro Infra Engineers Q2 FY 2026-27 Quarterly Results", "url": "https://www.kotakneo.com/financial-results/enviro-infra-engineers-share-price-q2fy2026-27-results/" },
+    { "title": "Univest: Enviro Infra Engineers Q2 results FY27", "url": "https://univest.in/blogs/enviro-infra-engineers-q2-results-fy27-pat-37-crore" },
+    { "title": "ICICI Direct: Enviro Infra Engineers Ltd share price", "url": "https://www.icicidirect.com/stocks/enviro-infra-engineers-ltd-share-price" }
+  ]
+}
