@@ -9,7 +9,7 @@ import { risk } from '../lib/risk.js';
 import { alertState, diffAlerts } from '../lib/alerts.js';
 import { parse, stringify } from '../lib/csv.js';
 import { scan, rank } from '../lib/scanner.js';
-import { review, rankReviews } from '../lib/strategy.js';
+import { review, rankReviews, exitLevels } from '../lib/strategy.js';
 
 const DAY = 864e5;
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -189,4 +189,19 @@ test('strategy review checks a holding against each rule', () => {
   assert.throws(() => normalizeConfig({ strategy: { stopLossPct: 0 } }));
 
   assert.deepEqual(rankReviews([{ id: 'g', ...good }, { id: 'b', ...bad }]).map((r) => r.id), ['b', 'g']);
+});
+
+test('exit levels come from past closes and your cost', () => {
+  const bars = Array.from({ length: 250 }, (_, i) => ({ c: 100 + i })); // 100 .. 349
+  const e = Object.fromEntries(exitLevels(bars, { price: 349, avgPrice: 200 }, { stopLossPct: 25 }).map((x) => [x.rule, x]));
+  assert.equal(e['20-day low'].level, 330);
+  close(e['50 DMA'].level, 324.5);
+  close(e['200 DMA'].level, 249.5);
+  assert.equal(e['Loss limit (-25% on cost)'].level, 150);
+  close(e['20-day low'].pnlPct, 65);
+  assert.ok(e['20-day low'].awayPct < 0 && !e['20-day low'].hit);
+  // price already under a level is flagged; too little history just drops that level
+  const short = exitLevels(bars.slice(0, 30), { price: 100, avgPrice: 200 }, { stopLossPct: 25 });
+  assert.deepEqual(short.map((x) => x.rule), ['20-day low', 'Loss limit (-25% on cost)']);
+  assert.equal(short[1].hit, true);
 });

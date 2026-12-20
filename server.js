@@ -15,7 +15,7 @@ import { summarize } from './lib/portfolio.js';
 import { risk } from './lib/risk.js';
 import { backtest } from './lib/backtest.js';
 import { scan, rank } from './lib/scanner.js';
-import { review, rankReviews } from './lib/strategy.js';
+import { review, rankReviews, exitLevels } from './lib/strategy.js';
 import { alertState, diffAlerts } from './lib/alerts.js';
 import * as csv from './lib/csv.js';
 
@@ -137,7 +137,8 @@ async function strategyFor(param) {
       const b = backtest(bars, fundamentals, cfg, { ...cfg.backtest, currency: s.quote?.currency });
       bt = { strategyPct: b.strategy.returnPct, buyHoldPct: b.buyHold.returnPct };
     } catch { /* too little history: that check shows as not available */ }
-    return { symbol: r.symbol, name: r.name, value: r.value, ...review({ pnlPct: r.pnlPct, weightPct: r.allocationPct, rating: s.rating, dev200: s.technical?.dev200, spread: s.technical?.spread, setup: sc?.setup, ret6m: sc?.ret6m, backtest: bt }, limits) };
+    const price = s.quote?.price ?? null;
+    return { symbol: r.symbol, name: r.name, value: r.value, price, avgPrice: r.avgPrice, pnlPct: r.pnlPct, exits: exitLevels(bars, { price, avgPrice: r.avgPrice }, limits), ...review({ pnlPct: r.pnlPct, weightPct: r.allocationPct, rating: s.rating, dev200: s.technical?.dev200, spread: s.technical?.spread, setup: sc?.setup, ret6m: sc?.ret6m, backtest: bt }, limits) };
   }));
   return { rows: rankReviews(out), limits, at: Date.now() };
 }

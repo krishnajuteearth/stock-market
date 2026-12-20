@@ -470,6 +470,7 @@ async function renderStrategy() {
     const { rows, limits } = await api(`/api/strategy?list=${S.list}`);
     if (!rows.length) return void (el.innerHTML = '<div class="panel"><h2>Strategy</h2><p>No holdings with a quantity in this view.</p></div>');
     const lenses = rows[0].checks.map((c) => c.lens);
+    const exitRules = [...new Set(rows.flatMap((r) => r.exits.map((e) => e.rule)))];
     const mark = { met: ['up', '✓ '], broken: ['down', '✗ '], na: ['muted', '— '] };
     const cell = (c) => td(`<span class="${mark[c.status][0]}">${mark[c.status][1]}${esc(c.text)}</span>`, 'wrap');
     const tally = lenses.map((l, i) => { const cs = rows.map((r) => r.checks[i]); return `<div class="kpi"><span>${esc(l)}</span><b>${cs.filter((c) => c.status === 'met').length} of ${cs.filter((c) => c.status !== 'na').length}</b><i class="muted">holdings meet it</i></div>`; }).join('');
@@ -481,6 +482,13 @@ async function renderStrategy() {
           ${rows.map((r) => `<tr>${stockCell(r)}${td(`${r.met} of ${r.met + r.broken}`, `n ${r.broken > r.met ? 'down' : r.broken ? '' : 'up'}`)}${r.checks.map(cell).join('')}</tr>`).join('')}
         </tbody></table></div>
         <p class="muted">Trend = price above its 200 DMA and 50 DMA above 200 DMA. Momentum = the Scanner finds a setup. Signal rating = Hold or better by your signal rules. Loss limit = not down more than ${limits.stopLossPct}% from your average cost. Position size = between ${limits.minWeightPct}% and ${limits.maxStockPct}% of this view. Rules backtest = buying and selling this stock by your signal rules did better than holding it, over the price history available. Limits are set under Settings. These are your own rules applied to past prices, not predictions or advice.</p>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h2>Exit levels</h2><span class="muted">a close below a level ends that rule</span></div>
+        <div class="scroll"><table><thead><tr>${th('Stock')}${th('Price', 'n')}${th('Your return now', 'n')}${exitRules.map((x) => th(esc(x), 'n')).join('')}</tr></thead><tbody>
+          ${rows.map((r) => `<tr>${stockCell(r)}${td(num(r.price), 'n')}${td(pct(r.pnlPct), `n ${tone(r.pnlPct)}`)}${exitRules.map((x) => { const e = r.exits.find((y) => y.rule === x); return e ? td(`${e.hit ? '<b class="down">BELOW</b> ' : ''}${num(e.level)}<small>${pct(e.awayPct)} from price · ${pct(e.pnlPct)} on your cost</small>`, 'n') : td('—', 'n'); }).join('')}</tr>`).join('')}
+        </tbody></table></div>
+        <p class="muted">Tightest to loosest: lowest close of the past 20 days, the 50 DMA, the 200 DMA, and your loss limit. Under each level: how far it is from today's price, and the return on your average cost if you sold exactly there. BELOW means the price is already under that level. Levels move every day with the price. They are rules applied to past prices; nothing here predicts future returns, and it is not advice.</p>
       </div>`;
   } catch (err) {
     el.innerHTML = `<div class="panel error">Could not check strategy: ${esc(err.message)}</div>`;
