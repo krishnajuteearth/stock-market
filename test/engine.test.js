@@ -9,6 +9,7 @@ import { risk } from '../lib/risk.js';
 import { alertState, diffAlerts } from '../lib/alerts.js';
 import { parse, stringify } from '../lib/csv.js';
 import { scan, rank } from '../lib/scanner.js';
+import { review, rankReviews } from '../lib/strategy.js';
 
 const DAY = 864e5;
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -167,4 +168,25 @@ test('scanner finds breakouts and sets entry and stop', () => {
   assert.equal(down.entry, null);
 
   assert.deepEqual(rank([{ symbol: 'D', ...down }, { symbol: 'E', error: 'x' }, { symbol: 'U', ...b }]).map((r) => r.symbol), ['U', 'D', 'E']);
+});
+
+test('strategy review checks a holding against each rule', () => {
+  const limits = { stopLossPct: 25, minWeightPct: 2, maxStockPct: 25 };
+  const status = (r) => Object.fromEntries(r.checks.map((c) => [c.lens, c.status]));
+  const good = review({ pnlPct: 30, weightPct: 10, rating: 'Buy', dev200: 12, spread: 4, setup: 'Uptrend', ret6m: 20, backtest: { strategyPct: 50, buyHoldPct: 40 } }, limits);
+  assert.equal(good.met, 6);
+  assert.equal(good.broken, 0);
+
+  const weak = { pnlPct: -60, weightPct: 0.7, rating: 'Watch', dev200: -27, spread: -14, setup: 'No setup', ret6m: -45, backtest: { strategyPct: -10, buyHoldPct: 5 } };
+  const bad = review(weak, limits);
+  assert.equal(bad.broken, 6);
+  assert.equal(review({ ...weak, pnlPct: -25, weightPct: 30 }, limits).broken, 6); // exactly at the loss limit, and over the cap
+
+  // missing data is "not available", never a broken rule
+  const blank = review({ pnlPct: -97, weightPct: 0.1, rating: 'No data' }, limits);
+  assert.deepEqual(status(blank), { Trend: 'na', Momentum: 'na', 'Signal rating': 'na', 'Loss limit': 'broken', 'Position size': 'broken', 'Rules backtest': 'na' });
+  assert.equal(normalizeConfig({}).strategy.stopLossPct, 25);
+  assert.throws(() => normalizeConfig({ strategy: { stopLossPct: 0 } }));
+
+  assert.deepEqual(rankReviews([{ id: 'g', ...good }, { id: 'b', ...bad }]).map((r) => r.id), ['b', 'g']);
 });

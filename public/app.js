@@ -462,6 +462,31 @@ async function renderRisk() {
   }
 }
 
+// ---- strategy ---------------------------------------------------------------
+async function renderStrategy() {
+  const el = $('#tab-strategy');
+  el.innerHTML = '<div class="panel">Checking each holding against your rules…</div>';
+  try {
+    const { rows, limits } = await api(`/api/strategy?list=${S.list}`);
+    if (!rows.length) return void (el.innerHTML = '<div class="panel"><h2>Strategy</h2><p>No holdings with a quantity in this view.</p></div>');
+    const lenses = rows[0].checks.map((c) => c.lens);
+    const mark = { met: ['up', '✓ '], broken: ['down', '✗ '], na: ['muted', '— '] };
+    const cell = (c) => td(`<span class="${mark[c.status][0]}">${mark[c.status][1]}${esc(c.text)}</span>`, 'wrap');
+    const tally = lenses.map((l, i) => { const cs = rows.map((r) => r.checks[i]); return `<div class="kpi"><span>${esc(l)}</span><b>${cs.filter((c) => c.status === 'met').length} of ${cs.filter((c) => c.status !== 'na').length}</b><i class="muted">holdings meet it</i></div>`; }).join('');
+    el.innerHTML = `
+      <div class="kpis">${tally}</div>
+      <div class="panel">
+        <div class="panelhead"><h2>Each holding against each strategy</h2><span class="muted">most broken rules first</span></div>
+        <div class="scroll"><table><thead><tr>${th('Stock')}${th('Rules met', 'n')}${lenses.map((l) => th(esc(l))).join('')}</tr></thead><tbody>
+          ${rows.map((r) => `<tr>${stockCell(r)}${td(`${r.met} of ${r.met + r.broken}`, `n ${r.broken > r.met ? 'down' : r.broken ? '' : 'up'}`)}${r.checks.map(cell).join('')}</tr>`).join('')}
+        </tbody></table></div>
+        <p class="muted">Trend = price above its 200 DMA and 50 DMA above 200 DMA. Momentum = the Scanner finds a setup. Signal rating = Hold or better by your signal rules. Loss limit = not down more than ${limits.stopLossPct}% from your average cost. Position size = between ${limits.minWeightPct}% and ${limits.maxStockPct}% of this view. Rules backtest = buying and selling this stock by your signal rules did better than holding it, over the price history available. Limits are set under Settings. These are your own rules applied to past prices, not predictions or advice.</p>
+      </div>`;
+  } catch (err) {
+    el.innerHTML = `<div class="panel error">Could not check strategy: ${esc(err.message)}</div>`;
+  }
+}
+
 // ---- scanner ----------------------------------------------------------------
 async function renderScanner() {
   const el = $('#tab-scanner');
@@ -538,6 +563,10 @@ function renderSettings(message = '', bad = false) {
         <label>Backtest: buy at score ${n('backtest.entryScore', c.backtest.entryScore, 'min="-1" max="1"')}</label>
         <label>sell below ${n('backtest.exitScore', c.backtest.exitScore, 'min="-1" max="1"')}</label>
       </div>
+      <div class="row">
+        <label>Strategy: loss limit ${n('strategy.stopLossPct', c.strategy.stopLossPct, 'min="1" max="100"')} % below average cost</label>
+        <label>smallest position ${n('strategy.minWeightPct', c.strategy.minWeightPct, 'min="0" max="100"')} % of portfolio</label>
+      </div>
       <div class="row"><button type="submit" class="primary">Save settings</button> <button type="button" data-act="resetCfg">Reset to defaults</button> <span role="status" class="${bad ? 'error' : 'up'}">${esc(message)}</span></div>
     </form>`;
 }
@@ -551,6 +580,7 @@ async function saveSettings(e) {
     crossLookbackDays: v('crossLookbackDays'),
     risk: { maxStockPct: v('risk.maxStockPct'), maxSectorPct: v('risk.maxSectorPct') },
     backtest: { entryScore: v('backtest.entryScore'), exitScore: v('backtest.exitScore') },
+    strategy: { stopLossPct: v('strategy.stopLossPct'), minWeightPct: v('strategy.minWeightPct') },
   };
   await putConfig(body, 'Saved. Ratings everywhere now use these rules.');
 }
@@ -566,7 +596,7 @@ async function putConfig(body, message) {
 const renderSettingsError = (text) => { const el = $('#cfgForm [role="status"]'); el.textContent = `Not saved: ${text}`; el.className = 'error'; };
 
 // ---- navigation and events --------------------------------------------------
-const RENDER = { dashboard: renderDashboard, manage: renderManage, scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
+const RENDER = { dashboard: renderDashboard, manage: renderManage, strategy: renderStrategy, scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
 function showTab(tab) {
   S.tab = tab;
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== `tab-${tab}`));

@@ -15,6 +15,7 @@ import { summarize } from './lib/portfolio.js';
 import { risk } from './lib/risk.js';
 import { backtest } from './lib/backtest.js';
 import { scan, rank } from './lib/scanner.js';
+import { review, rankReviews } from './lib/strategy.js';
 import { alertState, diffAlerts } from './lib/alerts.js';
 import * as csv from './lib/csv.js';
 
@@ -122,6 +123,25 @@ async function scanFor(param) {
   return { rows: rank(rows), at: Date.now() };
 }
 
+// Every holding checked against each strategy, using your limits from Settings.
+async function strategyFor(param) {
+  const cfg = config();
+  const { rows } = await view(param);
+  const limits = { ...cfg.strategy, maxStockPct: cfg.risk.maxStockPct };
+  const out = await Promise.all(rows.filter((r) => r.qty > 0).map(async (r) => {
+    const s = r.stock;
+    const [bars, fundamentals] = await Promise.all([market.history(r.symbol).catch(() => []), market.fundamentals(r.symbol)]);
+    const sc = scan(bars);
+    let bt = null;
+    try {
+      const b = backtest(bars, fundamentals, cfg, { ...cfg.backtest, currency: s.quote?.currency });
+      bt = { strategyPct: b.strategy.returnPct, buyHoldPct: b.buyHold.returnPct };
+    } catch { /* too little history: that check shows as not available */ }
+    return { symbol: r.symbol, name: r.name, value: r.value, ...review({ pnlPct: r.pnlPct, weightPct: r.allocationPct, rating: s.rating, dev200: s.technical?.dev200, spread: s.technical?.spread, setup: sc?.setup, ret6m: sc?.ret6m, backtest: bt }, limits) };
+  }));
+  return { rows: rankReviews(out), limits, at: Date.now() };
+}
+
 async function runBacktest(q) {
   const symbol = symbolOf(q.get('symbol'));
   const cfg = config();
@@ -206,6 +226,7 @@ const routes = [
   ['GET', /^\/api\/backtest$/, ({ q }) => runBacktest(q)],
   ['GET', /^\/api\/risk$/, ({ q }) => riskFor(q.get('list'))],
   ['GET', /^\/api\/scan$/, ({ q }) => scanFor(q.get('list'))],
+  ['GET', /^\/api\/strategy$/, ({ q }) => strategyFor(q.get('list'))],
   ['GET', /^\/api\/config$/, () => ({ config: config(), defaults: DEFAULT_CONFIG, indicators: INDICATORS })],
   ['PUT', /^\/api\/config$/, ({ body }) => {
     let next;
