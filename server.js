@@ -3,7 +3,7 @@
 import http from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getProvider } from './lib/providers/index.js';
@@ -185,7 +185,7 @@ async function trendsFor(q) {
 
 // ---- options practice (virtual money only; no real orders are ever sent) ----
 const NIFTY = '^NSEI', VIX = '^INDIAVIX';
-const expiryMs = (date) => Date.parse(`${date}T10:00:00Z`); // 15:30 India time
+const expiryMs = opt.expiryMs;
 // The next four Tuesdays (Nifty's weekly expiry day), as YYYY-MM-DD in India time.
 function expiries(now = Date.now()) {
   const out = [];
@@ -217,6 +217,7 @@ async function optionsFor(q) {
     bars: bars.map((b, i) => ({ t: b.t, c: b.c, fast: sig.fast[i] ?? null, slow: sig.slow[i] ?? null })),
     signal: { side: sig.side, reason: sig.reason, marks: sig.marks.map((m) => ({ ...m, t: bars[m.index].t })) },
     account: opt.mark(account(), (p) => price(p.type, p.strike, p.expiry)),
+    auto: !!store.get('paperAuto'),
     at: now,
   };
 }
@@ -239,6 +240,18 @@ async function paperSell(body) {
   store.set('paper', opt.sell(acct, p.id, opt.premium(p.type, spot, p.strike, expiryMs(p.expiry) - Date.now(), vol), Date.now()));
   return { ok: true };
 }
+
+// Daily auto-trading of the chart rule with virtual money; runs only while this server is running.
+async function autoTick() {
+  if (!store.get('paperAuto')) return;
+  const [{ spot, vol }, bars] = await Promise.all([niftyNow(), market.intraday(NIFTY)]);
+  const now = Date.now();
+  const live = bars.length > 0 && now - bars.at(-1).t < 20 * 60e3; // stale bars = market shut
+  const acct = account();
+  const next = opt.autoStep(acct, { side: opt.chartSignal(bars.map((b) => b.c)).side, live, now, spot, vol, expiry: expiries(now)[0] });
+  if (next !== acct) store.set('paper', next);
+}
+setInterval(() => autoTick().catch((err) => console.error('Auto paper trade:', err.message)), 60e3).unref();
 
 async function runBacktest(q) {
   const symbol = symbolOf(q.get('symbol'));
@@ -296,6 +309,16 @@ function importCsv(text, param) {
   });
 }
 
+// Hosts with a temporary disk (Render's free plan) start with an empty database after every
+// restart. When nothing at all is saved, load seed.csv so the holdings come back by themselves.
+if (!store.items().length) {
+  try {
+    console.log(`Empty database: loaded ${importCsv(readFileSync(path.join(ROOT, 'seed.csv'), 'utf8')).imported} rows from seed.csv`);
+  } catch (err) {
+    if (err.code !== 'ENOENT') console.error('Could not load seed.csv:', err.message);
+  }
+}
+
 const routes = [
   ['GET', /^\/api\/search$/, ({ q }) => { const s = (q.get('q') || '').trim().slice(0, 60); return s.length < 2 ? [] : market.search(s); }],
   ['GET', /^\/api\/lists$/, () => ({ lists: store.lists(), symbols: store.symbols() })],
@@ -330,6 +353,7 @@ const routes = [
   ['GET', /^\/api\/options$/, ({ q }) => optionsFor(q)],
   ['POST', /^\/api\/paper\/buy$/, ({ body }) => paperBuy(body)],
   ['POST', /^\/api\/paper\/sell$/, ({ body }) => paperSell(body)],
+  ['POST', /^\/api\/paper\/auto$/, ({ body }) => { store.set('paperAuto', body.on === true); return { ok: true }; }],
   ['POST', /^\/api\/paper\/reset$/, () => { store.set('paper', opt.newAccount()); return { ok: true }; }],
   ['GET', /^\/api\/config$/, () => ({ config: config(), defaults: DEFAULT_CONFIG, indicators: INDICATORS })],
   ['PUT', /^\/api\/config$/, ({ body }) => {

@@ -574,7 +574,9 @@ async function renderOptions(message = '', isError = false) {
     const sideChip = sg.side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : sg.side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
     const hhmm = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
     const buyBtn = (type, s) => `<button type="button" data-act="paperBuy" data-type="${type}" data-strike="${s.strike}">Buy ${type}</button>`;
-    const contract = (p) => `NIFTY ${esc(p.expiry)} ${p.strike} ${p.type}`;
+    const contract = (p) => `NIFTY ${esc(p.expiry)} ${p.strike} ${p.type}${p.auto ? ' · auto' : ''}`;
+    const days = {};
+    for (const t of a.closed) { const k = new Date(t.exitAt).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); days[k] ??= { n: 0, pnl: 0 }; days[k].n++; days[k].pnl += t.pnl; }
     el.innerHTML = `
       <div class="kpis">
         <div class="kpi"><span>Nifty 50</span><b>${num(o.spot)}</b><i class="${tone(o.quote.change)}">${arrow(o.quote.change)}${signed(o.quote.change)} (${pct(o.quote.changePct)}) ${badge(o.quote)}</i></div>
@@ -588,6 +590,13 @@ async function renderOptions(message = '', isError = false) {
         <p>${esc(sg.reason)}.</p>
         <div class="chartbox"><canvas id="niftyChart" aria-label="Nifty 5-minute chart with 9 and 21 EMA and rule switch points"></canvas></div>
         <p class="muted">Rule switches this session: ${sg.marks.length ? sg.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. The rule: call side when price is above the first 15 minutes' high and the 9 EMA is above the 21 EMA; put side when both are the other way; otherwise no signal. It is a fixed rule drawn on the chart, not a prediction, and it is often wrong on sideways days.</p>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h2>Daily auto-trading (virtual money)</h2><button type="button" data-act="paperAuto" data-on="${o.auto ? '' : '1'}" aria-pressed="${o.auto}">${o.auto ? 'On · turn off' : 'Off · turn on'}</button></div>
+        <p class="muted">When on, the app trades the chart rule above by itself on market days: it buys 1 lot of the at-the-money call or put when the rule switches to that side, sells when the rule switches off or at 15:15, and makes at most 3 entries a day. Its trades are marked "auto". It runs only while this app is running, uses model premiums, and sends no real order.</p>
+        <div class="scroll"><table><thead><tr>${th('Day')}${th('Trades closed', 'n')}${th('Profit / loss', 'n')}</tr></thead><tbody>
+          ${Object.keys(days).length ? Object.entries(days).map(([k, v]) => `<tr>${td(esc(k))}${td(v.n, 'n')}${td(signed(Math.round(v.pnl) || 0, 0), `n ${tone(v.pnl)}`)}</tr>`).join('') : '<tr><td colspan="3" class="wrap">No closed trades yet. Daily results appear here.</td></tr>'}
+        </tbody></table></div>
       </div>
       <div class="grid2">
         <div class="panel">
@@ -750,6 +759,7 @@ function setTheme(theme) {
 const ACTIONS = {
   paperBuy: (d) => paperAction('/api/paper/buy', { type: d.type, strike: Number(d.strike), expiry: S.expiry, lots: Number($('#optLots').value) }, `Bought ${$('#optLots').value} lot(s) of ${d.strike} ${d.type} with virtual money.`),
   paperSell: (d) => paperAction('/api/paper/sell', { id: Number(d.id) }, 'Sold. Result is under Closed trades.'),
+  paperAuto: (d) => paperAction('/api/paper/auto', { on: d.on === '1' }, d.on === '1' ? 'Auto-trading is on. It acts during market hours while the app is running.' : 'Auto-trading is off.'),
   paperReset: () => confirm('Reset the virtual account? Open positions and trade history are cleared.') && paperAction('/api/paper/reset', {}, 'Virtual account reset.'),
   closeAdd: () => $('#addDlg').close(),
   closeDetail: () => $('#detailDlg').close(),

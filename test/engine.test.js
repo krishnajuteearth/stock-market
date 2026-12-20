@@ -277,3 +277,30 @@ test('options: model premium, chart rule and virtual account', () => {
   assert.throws(() => opt.buy(a, { type: 'CE', strike: 30000, expiry: 'x', lots: 1 }, 0.01, 3), /almost zero/);
   assert.throws(() => opt.sell(a, 99, 100, 3), /no longer open/);
 });
+
+test('options auto-trading: enters on the rule, exits when it flips, at 15:15 and next day', () => {
+  const at = (hhmm) => Date.parse(`2026-12-21T${hhmm}:00+05:30`); // a Monday
+  const ctx = { live: true, spot: 25730, vol: 0.13, expiry: '2026-12-22' };
+  let a = opt.newAccount();
+  assert.equal(opt.autoStep(a, { ...ctx, side: 'CE', live: false, now: at('10:00') }), a); // market shut: nothing
+  assert.equal(opt.autoStep(a, { ...ctx, side: null, now: at('10:00') }), a); // no signal: nothing
+  a = opt.autoStep(a, { ...ctx, side: 'CE', now: at('10:00') });
+  assert.deepEqual([a.open.length, a.open[0].type, a.open[0].strike, a.open[0].lots, a.open[0].auto], [1, 'CE', 25750, 1, true]);
+  assert.equal(opt.autoStep(a, { ...ctx, side: 'CE', now: at('10:01') }), a); // already in: nothing
+  a = opt.autoStep(a, { ...ctx, side: 'PE', now: at('11:00') }); // rule flips: sell the call, buy the put
+  assert.deepEqual([a.closed.length, a.open[0].type], [1, 'PE']);
+  a = opt.autoStep(a, { ...ctx, side: null, now: at('12:00') }); // rule off: flat
+  assert.deepEqual([a.closed.length, a.open.length], [2, 0]);
+  a = opt.autoStep(a, { ...ctx, side: 'CE', now: at('13:00') }); // third and last entry of the day
+  a = opt.autoStep(a, { ...ctx, side: null, now: at('13:30') });
+  assert.equal(opt.autoStep(a, { ...ctx, side: 'CE', now: at('14:00') }), a); // daily cap reached
+  // 15:15 closes an open auto position and blocks new ones; manual positions are left alone
+  let b = opt.autoStep(opt.buy(opt.newAccount(), { type: 'PE', strike: 25700, expiry: '2026-12-22', lots: 1 }, 80, at('09:30')), { ...ctx, side: 'CE', now: at('15:00') });
+  assert.equal(b.open.length, 2);
+  b = opt.autoStep(b, { ...ctx, side: 'CE', now: at('15:15') });
+  assert.deepEqual([b.open.length, b.open[0].auto, b.closed[0].auto], [1, false, true]);
+  // a position left over from an earlier day is sold at the first live tick
+  const old = opt.autoStep(opt.newAccount(), { ...ctx, side: 'CE', now: at('10:00') });
+  const next = opt.autoStep(old, { ...ctx, side: 'CE', now: at('10:00') + 864e5 });
+  assert.deepEqual([next.closed.length, next.open.length, next.open[0].at], [1, 1, at('10:00') + 864e5]);
+});
