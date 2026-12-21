@@ -569,11 +569,18 @@ async function renderOptions(message = '', isError = false) {
   try {
     const o = await api(`/api/options?expiry=${encodeURIComponent(S.expiry)}`);
     S.expiry = o.expiry;
-    const a = o.account, sg = o.signal, k = o.candles, bt = o.backtest;
+    const a = o.account, sg = o.signal, k = o.candles;
     const lots = Math.max(1, Math.min(100, Number($('#optLots')?.value) || 1));
     const sideChip = sg.side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : sg.side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
     const chipFor = (side) => side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
     const bk = o.bank;
+    const btPanel = (name, bt) => bt ? `<div class="panel">
+        <div class="panelhead"><h2>${name} rule backtest, last ${bt.days} sessions</h2><span class="muted">${esc(bt.from)} to ${esc(bt.to)} · ${name} ${num(bt.startLevel, 0)} → ${num(bt.endLevel, 0)}</span></div>
+        <div class="scroll"><table><thead><tr>${th('Rule')}${th('Trades', 'n')}${th('Winning trades', 'n')}${th('Points before costs', 'n')}${th(`After ${bt.cost} points a trade`, 'n')}${th('Per trade', 'n')}${th('Days up / down', 'n')}${th('Best day', 'n')}${th('Worst day', 'n')}${th('First half', 'n')}${th('Second half', 'n')}</tr></thead><tbody>
+          ${bt.rows.map((r) => `<tr>${td(esc(r.name))}${td(r.trades, 'n')}${td(r.winPct == null ? '—' : `${num(r.winPct, 0)}%`, 'n')}${td(signed(Math.round(r.points) || 0, 0), `n ${tone(r.points)}`)}${td(signed(Math.round(r.afterCost) || 0, 0), `n ${tone(r.afterCost)}`)}${td(r.avgPerTrade == null ? '—' : num(r.avgPerTrade, 1), 'n')}${td(`${r.daysUp} / ${r.daysDown}`, 'n')}${td(signed(Math.round(r.bestDay) || 0, 0), 'n')}${td(signed(Math.round(r.worstDay) || 0, 0), 'n')}${td(signed(Math.round(r.firstHalf) || 0, 0), `n ${tone(r.firstHalf)}`)}${td(signed(Math.round(r.secondHalf) || 0, 0), `n ${tone(r.secondHalf)}`)}</tr>`).join('')}
+        </tbody></table></div>
+        <p class="muted">Each rule is replayed on past 5-minute candles: it acts at a candle's close, is flat by 15:15 and takes at most 3 entries a day. Results are ${name} points per unit, not option profit: an option buyer also pays time decay, the spread and charges. "Always long" simply holds from the first candle to 15:15, to show what the market gave anyway. About 60 sessions is a small sample from one kind of market; a rule that gained here can lose in the next 60. Past results do not predict future ones.</p>
+      </div>` : '';
     const hhmm = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
     const buyBtn = (type, s) => `<button type="button" data-act="paperBuy" data-type="${type}" data-strike="${s.strike}">Buy ${type}</button>`;
     const contract = (p) => `NIFTY ${esc(p.expiry)} ${p.strike} ${p.type}${p.auto ? ' · auto' : ''}`;
@@ -604,15 +611,10 @@ async function renderOptions(message = '', isError = false) {
       ${bk ? `<div class="panel">
         <div class="panelhead"><h2>Bank Nifty, same rule${bk.price == null ? '' : ` · ${num(bk.price)}`}</h2><span>${chipFor(bk.side)}</span></div>
         <p>${esc(bk.reason)}.${bk.stop == null ? '' : ` <b>Rule's stop level: Bank Nifty ${bk.side === 'CE' ? 'below' : 'above'} ${num(bk.stop)}</b> (the other side of the opening range).`}</p>
-        <p class="muted">Rule switches this session: ${bk.marks.length ? bk.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. Each switch is posted in the Alerts tab and sent to your phone if phone alerts are on. The chart, option prices, virtual account and backtest on this page are for Nifty only.</p>
+        <p class="muted">Rule switches this session: ${bk.marks.length ? bk.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. Each switch is posted in the Alerts tab and sent to your phone if phone alerts are on. The chart, option prices and virtual account on this page are for Nifty only.</p>
       </div>` : ''}
-      ${bt ? `<div class="panel">
-        <div class="panelhead"><h2>Rule backtest, last ${bt.days} sessions</h2><span class="muted">${esc(bt.from)} to ${esc(bt.to)} · Nifty ${num(bt.startLevel, 0)} → ${num(bt.endLevel, 0)}</span></div>
-        <div class="scroll"><table><thead><tr>${th('Rule')}${th('Trades', 'n')}${th('Winning trades', 'n')}${th('Points before costs', 'n')}${th(`After ${bt.cost} points a trade`, 'n')}${th('Per trade', 'n')}${th('Days up / down', 'n')}${th('Best day', 'n')}${th('Worst day', 'n')}${th('First half', 'n')}${th('Second half', 'n')}</tr></thead><tbody>
-          ${bt.rows.map((r) => `<tr>${td(esc(r.name))}${td(r.trades, 'n')}${td(r.winPct == null ? '—' : `${num(r.winPct, 0)}%`, 'n')}${td(signed(Math.round(r.points) || 0, 0), `n ${tone(r.points)}`)}${td(signed(Math.round(r.afterCost) || 0, 0), `n ${tone(r.afterCost)}`)}${td(r.avgPerTrade == null ? '—' : num(r.avgPerTrade, 1), 'n')}${td(`${r.daysUp} / ${r.daysDown}`, 'n')}${td(signed(Math.round(r.bestDay) || 0, 0), 'n')}${td(signed(Math.round(r.worstDay) || 0, 0), 'n')}${td(signed(Math.round(r.firstHalf) || 0, 0), `n ${tone(r.firstHalf)}`)}${td(signed(Math.round(r.secondHalf) || 0, 0), `n ${tone(r.secondHalf)}`)}</tr>`).join('')}
-        </tbody></table></div>
-        <p class="muted">Each rule is replayed on past 5-minute candles: it acts at a candle's close, is flat by 15:15 and takes at most 3 entries a day. Results are Nifty points per unit, not option profit: an option buyer also pays time decay, the spread and charges. "Always long" simply holds from the first candle to 15:15, to show what the market gave anyway. About 60 sessions is a small sample from one kind of market; a rule that gained here can lose in the next 60. Past results do not predict future ones.</p>
-      </div>` : ''}
+      ${btPanel('Nifty', o.backtest)}
+      ${btPanel('Bank Nifty', o.bankBacktest)}
       ${o.log ? `<div class="panel">
         <div class="panelhead"><h2>Daily record (virtual money)</h2><span class="muted">Balance ${money(o.log.cash)} · started at ${money(o.log.start)}</span></div>
         <div class="scroll"><table><thead><tr>${th('Day')}${th('Nifty open → close', 'n')}${th('Trades')}${th('Profit / loss', 'n')}</tr></thead><tbody>

@@ -215,19 +215,19 @@ async function niftyNow() {
   return { quote: n.quote, spot: n.quote.price, vix: v.quote.price, vol: v.quote.price / 100 };
 }
 // The candle rules replayed on the past sessions Yahoo still has. Recomputed only when new candles arrive.
-let ruleTest = null;
-async function rulesBacktest() {
-  const bars = await market.intradayPast(NIFTY);
-  if (ruleTest?.last === bars.at(-1)?.t) return ruleTest;
+const ruleTests = {};
+async function rulesBacktest(symbol, COST) {
+  const bars = await market.intradayPast(symbol);
+  if (ruleTests[symbol]?.last === bars.at(-1)?.t) return ruleTests[symbol];
   const byDay = Object.groupBy(bars, (b) => new Date(b.t + 5.5 * 36e5).toISOString().slice(0, 10));
   const dates = Object.keys(byDay).sort(), days = dates.map((d) => byDay[d]);
-  const half = Math.floor(days.length / 2), COST = 3;
+  const half = Math.floor(days.length / 2);
   const row = (name, rule) => {
     const r = intraday.replay(days, rule);
     const sum = (xs) => xs.reduce((x, y) => x + y, 0);
     return { name, trades: r.trades, winPct: r.trades ? (r.wins / r.trades) * 100 : null, points: r.points, afterCost: r.points - COST * r.trades, avgPerTrade: r.avgPerTrade, daysUp: r.daysUp, daysDown: r.daysDown, bestDay: r.bestDay, worstDay: r.worstDay, firstHalf: sum(r.perDay.slice(0, half)), secondHalf: sum(r.perDay.slice(half)) };
   };
-  return (ruleTest = {
+  return (ruleTests[symbol] = {
     last: bars.at(-1)?.t, days: days.length, from: dates[0], to: dates.at(-1), cost: COST,
     startLevel: days[0]?.[0].o, endLevel: days.at(-1)?.at(-1).c,
     rows: [...Object.entries(intraday.RULES).map(([name, rule]) => row(name, rule)), row('Always long (comparison)', () => 'CE')],
@@ -250,7 +250,8 @@ async function optionsFor(q) {
     auto: !!store.get('paperAuto'),
     bank: await bankRule().then(({ bars, sig, ...b }) => b, () => null), // the rule only; no virtual options on Bank Nifty
     log: paperLog(),
-    backtest: await rulesBacktest().catch(() => null), // the tab still works if the 60-day download fails
+    backtest: await rulesBacktest(NIFTY, 3).catch(() => null), // the tab still works if the 60-day download fails
+    bankBacktest: await rulesBacktest(BANK, 7).catch(() => null), // 7 points: about the same share of the index as Nifty's 3
     candles: ((r) => ({ ...r, patterns: r.patterns.map((p) => ({ ...p, t: bars[p.index].t, price: bars[p.index].c })) }))(candles.read(bars)),
     at: now,
   };
