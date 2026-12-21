@@ -59,6 +59,22 @@ class HttpError extends Error {
 }
 const bad = (message) => new HttpError(400, message);
 
+// ---- phone alerts -----------------------------------------------------------
+// ntfy.sh delivers to whoever knows the topic, so the topic is the only lock: keep it long and private.
+const TOPIC_OK = /^[A-Za-z0-9_-]{16,64}$/;
+const phoneTopic = () => process.env.NTFY_TOPIC || store.get('ntfyTopic') || '';
+async function pushPhone(title, message) {
+  const topic = phoneTopic();
+  if (!TOPIC_OK.test(topic)) return false;
+  const res = await fetch(`https://ntfy.sh/${topic}`, { method: 'POST', headers: { Title: title }, body: message, signal: AbortSignal.timeout(10e3) });
+  if (!res.ok) throw new Error(`ntfy.sh answered ${res.status}`);
+  return true;
+}
+function raiseAlert(symbol, type, message) {
+  store.addAlert(symbol, type, message);
+  pushPhone(symbol, message).catch((err) => console.error('Phone alert failed:', err.message));
+}
+
 // ---- input validation -------------------------------------------------------
 const SYMBOL = /^[A-Z0-9^][A-Z0-9.&\-^=]{0,24}$/;
 const symbolOf = (v) => {
@@ -266,7 +282,7 @@ async function autoTick() {
   const sig = opt.chartSignal(bars.map((b) => b.c));
   if (live) { // an alert each time the rule changes side, whether or not auto-trading is on
     const text = opt.signalAlert(store.get('paperSignal'), sig, bars.at(-1).c);
-    if (text) { store.addAlert(NIFTY, 'signal', text); store.set('paperSignal', sig.side); }
+    if (text) { raiseAlert(NIFTY, 'signal', text); store.set('paperSignal', sig.side); }
   }
   if (!store.get('paperAuto')) return;
   const acct = account();
@@ -384,7 +400,17 @@ const routes = [
     store.set('config', next);
     return { config: next };
   }],
-  ['GET', /^\/api\/alerts$/, () => ({ alerts: store.alerts(), unread: store.unread() })],
+  ['GET', /^\/api\/alerts$/, () => ({ alerts: store.alerts(), unread: store.unread(), phone: { topic: phoneTopic(), fixed: !!process.env.NTFY_TOPIC } })],
+  ['POST', /^\/api\/alerts\/phone$/, ({ body }) => {
+    const topic = String(body.topic ?? '').trim();
+    if (topic && !TOPIC_OK.test(topic)) throw bad('Topic must be 16 to 64 letters, digits, - or _');
+    store.set('ntfyTopic', topic);
+    return { ok: true };
+  }],
+  ['POST', /^\/api\/alerts\/phone\/test$/, async () => {
+    if (!(await pushPhone('Stock Terminal', 'Test alert: your phone is connected.'))) throw bad('Save a topic first');
+    return { ok: true };
+  }],
   ['POST', /^\/api\/alerts\/read$/, () => { store.markAlertsRead(); return { ok: true }; }],
   ['DELETE', /^\/api\/alerts$/, () => { store.clearAlerts(); return { ok: true }; }],
   ['GET', /^\/api\/export\.csv$/, ({ q }) => ({ raw: exportCsv(q.get('list')), type: 'text/csv; charset=utf-8', headers: { 'Content-Disposition': 'attachment; filename="portfolios.csv"' } })],
@@ -471,7 +497,7 @@ async function checkAlerts() {
     if (stock.error || stock.quote.status === 'stale' || stock.technical.error) continue;
     const next = alertState(stock);
     const prev = store.get(`state:${symbol}`);
-    if (prev) for (const a of diffAlerts(prev, next)) store.addAlert(symbol, a.type, a.message);
+    if (prev) for (const a of diffAlerts(prev, next)) raiseAlert(symbol, a.type, a.message);
     store.set(`state:${symbol}`, next);
   }
 }

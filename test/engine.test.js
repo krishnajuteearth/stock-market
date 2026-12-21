@@ -146,6 +146,15 @@ test('alerts fire only on a change', () => {
   assert.deepEqual(diffAlerts(alertState(stock(null, 'No data', 'no data')), alertState(stock(2, 'Buy', 'bullish'))), []);
 });
 
+test('price alerts carry the numbers and stay silent on the first check', () => {
+  const stock = (price, changePct) => ({ quote: { price, changePct }, technical: { high52: 120, low52: 80, low20: 95 } });
+  const calm = alertState(stock(100, 0.5));
+  assert.deepEqual(diffAlerts(alertState({}), alertState(stock(130, 5))), []);
+  assert.deepEqual(diffAlerts(calm, alertState(stock(125, 4.2))).map((x) => x.message), ['Up 4.2% today, now 125', 'New 52-week high: 125, above the earlier high of 120']);
+  assert.deepEqual(diffAlerts(calm, alertState(stock(94, -3))).map((x) => x.type), ['low20', 'move']);
+  assert.deepEqual(diffAlerts(alertState(stock(125, 4.2)), alertState(stock(126, 5))), []);
+});
+
 test('csv round trip', () => {
   const rows = [['list', 'name'], ['My, Portfolio', 'He said "hi"\nbye']];
   assert.deepEqual(parse(stringify(rows)), rows);

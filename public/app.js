@@ -688,16 +688,36 @@ async function renderScanner() {
 }
 
 // ---- alerts -----------------------------------------------------------------
-function renderAlerts() {
+const ALERT_KIND = { move: 'Big day move', range: '52-week level', low20: '20-day low', dma50: '50 DMA', dma200: '200 DMA', cross: 'DMA cross', valuation: 'Valuation', rating: 'Rating', signal: 'Chart rule' };
+function renderAlerts(message = '', isBad = false) {
   const a = S.alerts?.alerts || [];
+  const ph = S.alerts?.phone || {};
+  // A fresh random topic is offered so nobody can guess it.
+  const topic = ph.topic || `stocks-${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`;
   $('#tab-alerts').innerHTML = `
     <div class="panel">
-      <div class="panelhead"><h2>Alerts</h2><div><button type="button" data-act="readAlerts">Mark all read</button> <button type="button" class="danger" data-act="clearAlerts">Clear all</button></div></div>
-      <div class="scroll"><table><thead><tr>${th('When')}${th('Stock')}${th('What changed')}</tr></thead><tbody>
-        ${a.length ? a.map((x) => `<tr>${td(stamp(x.at))}${td(`<button type="button" class="link" data-detail="${esc(x.symbol)}">${esc(x.symbol)}</button>`)}${td(`${x.read ? '' : '<b class="down">NEW</b> '}${esc(x.message)}`, 'wrap')}</tr>`).join('') : '<tr><td colspan="3" class="wrap">No alerts yet.</td></tr>'}
-      </tbody></table></div>
-      <p class="muted">Every stock in your portfolios and watchlists is checked once a minute while this app is running. You get an alert when price crosses its 50 or 200 DMA, on a Golden or Death Cross, when a valuation measure starts meeting your bullish condition, and when the overall rating changes. Alerts show here only; nothing is emailed or pushed.</p>
+      <div class="panelhead"><h2>Phone alerts</h2><span class="muted">${ph.topic ? 'On' : 'Off'}</span></div>
+      <form id="phoneForm">
+        <label>Topic <input name="topic" value="${esc(topic)}" size="34" ${ph.fixed ? 'readonly' : ''} autocomplete="off"></label>
+        ${ph.fixed ? '' : `<button type="submit">${ph.topic ? 'Save' : 'Turn on'}</button>`}
+        ${ph.topic ? '<button type="button" data-act="phoneTest">Send test</button>' : ''}
+        ${ph.topic && !ph.fixed ? '<button type="button" class="danger" data-act="phoneOff">Turn off</button>' : ''}
+      </form>
+      ${message ? `<p class="${isBad ? 'down' : 'up'}" role="status">${esc(message)}</p>` : ''}
+      <p class="muted">To get alerts on your phone: 1) install the free "ntfy" app, 2) press Turn on here, 3) in the ntfy app tap + and subscribe to exactly this topic, 4) press Send test. Every alert below is then also sent to your phone through ntfy.sh. Anyone who knows the topic can read those alerts, so keep it private.</p>
     </div>`;
+  $('#tab-alerts').innerHTML += `
+    <div class="panel">
+      <div class="panelhead"><h2>Alerts</h2><div><button type="button" data-act="readAlerts">Mark all read</button> <button type="button" class="danger" data-act="clearAlerts">Clear all</button></div></div>
+      <div class="scroll"><table><thead><tr>${th('When')}${th('Stock')}${th('Kind')}${th('What changed')}</tr></thead><tbody>
+        ${a.length ? a.map((x) => `<tr>${td(stamp(x.at))}${td(`<button type="button" class="link" data-detail="${esc(x.symbol)}">${esc(x.symbol)}</button>`)}${td(esc(ALERT_KIND[x.type] || x.type))}${td(`${x.read ? '' : '<b class="down">NEW</b> '}${esc(x.message)}`, 'wrap')}</tr>`).join('') : '<tr><td colspan="4" class="wrap">No alerts yet.</td></tr>'}
+      </tbody></table></div>
+      <p class="muted">Every stock in your portfolios and watchlists is checked once a minute while this app is running. You get an alert when a stock moves 3% or more in a day, makes a new 52-week high or low, falls below its 20-day low, when price crosses its 50 or 200 DMA, on a Golden or Death Cross, when a valuation measure starts meeting your bullish condition, and when the overall rating changes. Click a stock name to open its full details. Alerts report facts for you to study; they are not advice. They show here only; nothing is emailed or pushed.</p>
+    </div>`;
+}
+
+async function savePhone(topic, done) {
+  try { await api('/api/alerts/phone', { method: 'POST', body: { topic } }); await refresh(); renderAlerts(done); } catch (err) { renderAlerts(err.message, true); }
 }
 
 // ---- settings ---------------------------------------------------------------
@@ -810,6 +830,8 @@ const ACTIONS = {
     await api(`/api/items/${d.id}`, { method: 'DELETE' });
     await afterChange(`Removed ${d.name}.`);
   },
+  phoneTest: async () => { try { await api('/api/alerts/phone/test', { method: 'POST', body: {} }); renderAlerts('Test sent. It should reach your phone within a few seconds.'); } catch (err) { renderAlerts(err.message, true); } },
+  phoneOff: () => savePhone('', 'Phone alerts are off.'),
   readAlerts: async () => { await api('/api/alerts/read', { method: 'POST', body: {} }); await refresh(); },
   clearAlerts: async () => { if (confirm('Delete all alerts?')) { await api('/api/alerts', { method: 'DELETE' }); await refresh(); } },
   resetCfg: async () => { if (confirm('Put every rule back to its default?')) await putConfig({}, 'Reset to defaults.'); },
@@ -838,6 +860,7 @@ document.addEventListener('submit', async (e) => {
   if (id === 'cfgForm') return saveSettings(e);
   if (id === 'btForm') return runBacktest(e);
   e.preventDefault();
+  if (id === 'phoneForm') return savePhone(e.target.topic.value.trim(), 'Phone alerts are on. Subscribe to this topic in the ntfy app, then press Send test.');
   try {
     if (id === 'newList') {
       await api('/api/lists', { method: 'POST', body: { name: e.target.name.value, kind: e.target.kind.value } });
