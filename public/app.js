@@ -569,7 +569,7 @@ async function renderOptions(message = '', isError = false) {
   try {
     const o = await api(`/api/options?expiry=${encodeURIComponent(S.expiry)}`);
     S.expiry = o.expiry;
-    const a = o.account, sg = o.signal, k = o.candles;
+    const a = o.account, sg = o.signal, k = o.candles, bt = o.backtest;
     const lots = Math.max(1, Math.min(100, Number($('#optLots')?.value) || 1));
     const sideChip = sg.side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : sg.side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
     const hhmm = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
@@ -587,7 +587,7 @@ async function renderOptions(message = '', isError = false) {
       </div>
       <div class="panel">
         <div class="panelhead"><h2>Nifty today, 5-minute candles</h2><span>${sideChip}</span></div>
-        <p>${esc(sg.reason)}.</p>
+        <p>${esc(sg.reason)}.${sg.stop == null ? '' : ` <b>Rule's stop level: Nifty ${sg.side === 'CE' ? 'below' : 'above'} ${num(sg.stop)}</b> (the other side of the opening range).`} Each switch is also posted in the Alerts tab while the app is running.</p>
         <div class="chartbox"><canvas id="niftyChart" aria-label="Nifty 5-minute candlestick chart with 9 and 21 EMA and rule switch points"></canvas></div>
         <p class="muted">Rule switches this session: ${sg.marks.length ? sg.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. The rule: call side when price is above the first 15 minutes' high and the 9 EMA is above the 21 EMA; put side when both are the other way; otherwise no signal. It is a fixed rule drawn on the chart, not a prediction, and it is often wrong on sideways days.</p>
       </div>
@@ -599,6 +599,20 @@ async function renderOptions(message = '', isError = false) {
         </tbody></table></div>
         <p class="muted">Patterns checked: bullish and bearish engulfing, hammer, shooting star and doji, on candles at least as tall as the session's average. A pattern describes one or two candles that already happened; on 5-minute bars many of them lead nowhere. The auto-trading rule does not use them. Volume is not checked because the index has none.</p>
       </div>
+      ${bt ? `<div class="panel">
+        <div class="panelhead"><h2>Rule backtest, last ${bt.days} sessions</h2><span class="muted">${esc(bt.from)} to ${esc(bt.to)} · Nifty ${num(bt.startLevel, 0)} → ${num(bt.endLevel, 0)}</span></div>
+        <div class="scroll"><table><thead><tr>${th('Rule')}${th('Trades', 'n')}${th('Winning trades', 'n')}${th('Points before costs', 'n')}${th(`After ${bt.cost} points a trade`, 'n')}${th('Per trade', 'n')}${th('Days up / down', 'n')}${th('Best day', 'n')}${th('Worst day', 'n')}${th('First half', 'n')}${th('Second half', 'n')}</tr></thead><tbody>
+          ${bt.rows.map((r) => `<tr>${td(esc(r.name))}${td(r.trades, 'n')}${td(r.winPct == null ? '—' : `${num(r.winPct, 0)}%`, 'n')}${td(signed(Math.round(r.points) || 0, 0), `n ${tone(r.points)}`)}${td(signed(Math.round(r.afterCost) || 0, 0), `n ${tone(r.afterCost)}`)}${td(r.avgPerTrade == null ? '—' : num(r.avgPerTrade, 1), 'n')}${td(`${r.daysUp} / ${r.daysDown}`, 'n')}${td(signed(Math.round(r.bestDay) || 0, 0), 'n')}${td(signed(Math.round(r.worstDay) || 0, 0), 'n')}${td(signed(Math.round(r.firstHalf) || 0, 0), `n ${tone(r.firstHalf)}`)}${td(signed(Math.round(r.secondHalf) || 0, 0), `n ${tone(r.secondHalf)}`)}</tr>`).join('')}
+        </tbody></table></div>
+        <p class="muted">Each rule is replayed on past 5-minute candles: it acts at a candle's close, is flat by 15:15 and takes at most 3 entries a day. Results are Nifty points per unit, not option profit: an option buyer also pays time decay, the spread and charges. "Always long" simply holds from the first candle to 15:15, to show what the market gave anyway. About 60 sessions is a small sample from one kind of market; a rule that gained here can lose in the next 60. Past results do not predict future ones.</p>
+      </div>` : ''}
+      ${o.log ? `<div class="panel">
+        <div class="panelhead"><h2>Daily record (virtual money)</h2><span class="muted">Balance ${money(o.log.cash)} · started at ${money(o.log.start)}</span></div>
+        <div class="scroll"><table><thead><tr>${th('Day')}${th('Nifty open → close', 'n')}${th('Trades')}${th('Profit / loss', 'n')}</tr></thead><tbody>
+          ${o.log.days.length ? o.log.days.slice(-30).reverse().map((d) => `<tr>${td(esc(d.date))}${td(`${num(d.open, 0)} → ${num(d.close, 0)}`, 'n')}${td(d.trades.length ? d.trades.map((t) => esc(`${t.strike} ${t.type} ${t.in}–${t.out} ${num(t.entry)} → ${num(t.exit)}`)).join('<br>') : 'No trade', 'wrap')}${td(signed(Math.round(d.pnl) || 0, 0), `n ${tone(d.pnl)}`)}</tr>`).join('') : '<tr><td colspan="4" class="wrap">Nothing recorded yet.</td></tr>'}
+        </tbody></table></div>
+        <p class="muted">Recorded once a day after the market closes by a scheduled job on GitHub, which replays that day's 5-minute candles through the chart rule: 1 lot, at most 3 entries, flat by 15:15, model premiums, no charges. It is a record of what the rule did, kept in the repository so it survives restarts. No real order is sent.</p>
+      </div>` : ''}
       <div class="panel">
         <div class="panelhead"><h2>Daily auto-trading (virtual money)</h2><button type="button" data-act="paperAuto" data-on="${o.auto ? '' : '1'}" aria-pressed="${o.auto}">${o.auto ? 'On · turn off' : 'Off · turn on'}</button></div>
         <p class="muted">When on, the app trades the chart rule above by itself on market days: it buys 1 lot of the at-the-money call or put when the rule switches to that side, sells when the rule switches off or at 15:15, and makes at most 3 entries a day. Its trades are marked "auto". It runs only while this app is running, uses model premiums, and sends no real order.</p>

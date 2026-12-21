@@ -20,6 +20,7 @@ import { scenarioTable } from './lib/research.js';
 import { NIFTY50, trailingReturn, momentumBacktest } from './lib/trends.js';
 import * as opt from './lib/options.js';
 import * as candles from './lib/candles.js';
+import * as intraday from './lib/intraday.js';
 import { alertState, diffAlerts } from './lib/alerts.js';
 import * as csv from './lib/csv.js';
 
@@ -187,22 +188,34 @@ async function trendsFor(q) {
 // ---- options practice (virtual money only; no real orders are ever sent) ----
 const NIFTY = '^NSEI', VIX = '^INDIAVIX';
 const expiryMs = opt.expiryMs;
-// The next four Tuesdays (Nifty's weekly expiry day), as YYYY-MM-DD in India time.
-function expiries(now = Date.now()) {
-  const out = [];
-  for (let d = 0; out.length < 4; d++) {
-    const day = new Date(now + 5.5 * 36e5 + d * 864e5); // shifted so UTC fields read as India time
-    const date = day.toISOString().slice(0, 10);
-    if (day.getUTCDay() === 2 && expiryMs(date) > now) out.push(date);
-  }
-  return out;
-}
+const expiries = (now = Date.now()) => opt.expiries(now);
+// What the daily GitHub job has recorded (scripts/daily-paper.js); null until it has run.
+const paperLog = () => { try { return JSON.parse(readFileSync(path.join(ROOT, 'paper-log.json'), 'utf8')); } catch { return null; } };
 const account = () => store.get('paper') || opt.newAccount();
 async function niftyNow() {
   const [n, v] = await Promise.all([market.getStock(NIFTY, config()), market.getStock(VIX, config())]);
   if (n.error) throw new Error(n.error);
   if (v.error) throw new Error(`India VIX: ${v.error}`);
   return { quote: n.quote, spot: n.quote.price, vix: v.quote.price, vol: v.quote.price / 100 };
+}
+// The candle rules replayed on the past sessions Yahoo still has. Recomputed only when new candles arrive.
+let ruleTest = null;
+async function rulesBacktest() {
+  const bars = await market.intradayPast(NIFTY);
+  if (ruleTest?.last === bars.at(-1)?.t) return ruleTest;
+  const byDay = Object.groupBy(bars, (b) => new Date(b.t + 5.5 * 36e5).toISOString().slice(0, 10));
+  const dates = Object.keys(byDay).sort(), days = dates.map((d) => byDay[d]);
+  const half = Math.floor(days.length / 2), COST = 3;
+  const row = (name, rule) => {
+    const r = intraday.replay(days, rule);
+    const sum = (xs) => xs.reduce((x, y) => x + y, 0);
+    return { name, trades: r.trades, winPct: r.trades ? (r.wins / r.trades) * 100 : null, points: r.points, afterCost: r.points - COST * r.trades, avgPerTrade: r.avgPerTrade, daysUp: r.daysUp, daysDown: r.daysDown, bestDay: r.bestDay, worstDay: r.worstDay, firstHalf: sum(r.perDay.slice(0, half)), secondHalf: sum(r.perDay.slice(half)) };
+  };
+  return (ruleTest = {
+    last: bars.at(-1)?.t, days: days.length, from: dates[0], to: dates.at(-1), cost: COST,
+    startLevel: days[0]?.[0].o, endLevel: days.at(-1)?.at(-1).c,
+    rows: [...Object.entries(intraday.RULES).map(([name, rule]) => row(name, rule)), row('Always long (comparison)', () => 'CE')],
+  });
 }
 async function optionsFor(q) {
   const dates = expiries();
@@ -216,9 +229,11 @@ async function optionsFor(q) {
   return {
     quote, spot, vix, expiry, expiries: dates, atm: mid, lot: opt.LOT, strikes,
     bars: bars.map((b, i) => ({ ...b, fast: sig.fast[i] ?? null, slow: sig.slow[i] ?? null })),
-    signal: { side: sig.side, reason: sig.reason, marks: sig.marks.map((m) => ({ ...m, t: bars[m.index].t })) },
+    signal: { side: sig.side, reason: sig.reason, stop: sig.stop, marks: sig.marks.map((m) => ({ ...m, t: bars[m.index].t })) },
     account: opt.mark(account(), (p) => price(p.type, p.strike, p.expiry)),
     auto: !!store.get('paperAuto'),
+    log: paperLog(),
+    backtest: await rulesBacktest().catch(() => null), // the tab still works if the 60-day download fails
     candles: ((r) => ({ ...r, patterns: r.patterns.map((p) => ({ ...p, t: bars[p.index].t, price: bars[p.index].c })) }))(candles.read(bars)),
     at: now,
   };
@@ -245,12 +260,17 @@ async function paperSell(body) {
 
 // Daily auto-trading of the chart rule with virtual money; runs only while this server is running.
 async function autoTick() {
-  if (!store.get('paperAuto')) return;
   const [{ spot, vol }, bars] = await Promise.all([niftyNow(), market.intraday(NIFTY)]);
   const now = Date.now();
   const live = bars.length > 0 && now - bars.at(-1).t < 20 * 60e3; // stale bars = market shut
+  const sig = opt.chartSignal(bars.map((b) => b.c));
+  if (live) { // an alert each time the rule changes side, whether or not auto-trading is on
+    const text = opt.signalAlert(store.get('paperSignal'), sig, bars.at(-1).c);
+    if (text) { store.addAlert(NIFTY, 'signal', text); store.set('paperSignal', sig.side); }
+  }
+  if (!store.get('paperAuto')) return;
   const acct = account();
-  const next = opt.autoStep(acct, { side: opt.chartSignal(bars.map((b) => b.c)).side, live, now, spot, vol, expiry: expiries(now)[0] });
+  const next = opt.autoStep(acct, { side: sig.side, live, now, spot, vol, expiry: expiries(now)[0] });
   if (next !== acct) store.set('paper', next);
 }
 setInterval(() => autoTick().catch((err) => console.error('Auto paper trade:', err.message)), 60e3).unref();

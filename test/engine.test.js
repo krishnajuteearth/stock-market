@@ -307,6 +307,26 @@ test('options auto-trading: enters on the rule, exits when it flips, at 15:15 an
   assert.deepEqual([next.closed.length, next.open.length, next.open[0].at], [1, 1, at('10:00') + 864e5]);
 });
 
+test('options: a finished session replays to closed trades, and expiries are the coming Tuesdays', () => {
+  const t0 = Date.parse('2026-12-21T03:45:00Z'); // 09:15 India time, a Monday
+  // flat for 15 minutes, then a steady climb to the close: one call trade, sold at the 15:15 cutoff
+  const bars = Array.from({ length: 75 }, (_, i) => ({ t: t0 + i * 3e5, c: i < 3 ? 25700 : 25700 + i * 4 }));
+  const a = opt.replaySession(opt.newAccount(), bars, { volAt: () => 0.13, expiry: opt.expiries(t0, 1)[0] });
+  assert.deepEqual([a.open.length, a.closed.length, a.closed[0].type, new Date(a.closed[0].exitAt).toISOString().slice(11, 16)], [0, 1, 'CE', '09:45']);
+  assert.ok(Math.abs(a.cash - 500000 - a.closed[0].pnl) < 1e-6);
+  assert.deepEqual(opt.expiries(t0, 2), ['2026-12-22', '2026-12-29']);
+  assert.deepEqual(opt.expiries(Date.parse('2026-12-22T10:30:00Z'), 1), ['2026-12-29']); // after 15:30 on expiry day
+});
+
+test('options: the rule gives a stop level and an alert only when its side changes', () => {
+  const up = opt.chartSignal([100, 101, 102, ...Array.from({ length: 30 }, (_, i) => 103 + i)]);
+  assert.deepEqual([up.side, up.stop], ['CE', 100]); // stop is the opening range low
+  assert.equal(opt.signalAlert('CE', up, 132), null);
+  assert.match(opt.signalAlert(null, up, 132), /call side at Nifty 132.*below 100.*32 points/);
+  assert.match(opt.signalAlert('CE', { side: null, stop: null }, 101), /switched off/);
+  assert.equal(opt.signalAlert(undefined, { side: null, stop: null }, 101), null);
+});
+
 test('candles: patterns, structure and where price sits in the day', () => {
   const bar = (o, h, l, c) => ({ o, h, l, c });
   const names = (bars) => candles.patterns(bars).map((p) => `${p.index}:${p.name}`);
