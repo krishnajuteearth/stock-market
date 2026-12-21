@@ -202,7 +202,7 @@ async function trendsFor(q) {
 }
 
 // ---- options practice (virtual money only; no real orders are ever sent) ----
-const NIFTY = '^NSEI', VIX = '^INDIAVIX';
+const NIFTY = '^NSEI', VIX = '^INDIAVIX', BANK = '^NSEBANK';
 const expiryMs = opt.expiryMs;
 const expiries = (now = Date.now()) => opt.expiries(now);
 // What the daily GitHub job has recorded (scripts/daily-paper.js); null until it has run.
@@ -248,6 +248,7 @@ async function optionsFor(q) {
     signal: { side: sig.side, reason: sig.reason, stop: sig.stop, marks: sig.marks.map((m) => ({ ...m, t: bars[m.index].t })) },
     account: opt.mark(account(), (p) => price(p.type, p.strike, p.expiry)),
     auto: !!store.get('paperAuto'),
+    bank: await bankRule().then(({ bars, sig, ...b }) => b, () => null), // the rule only; no virtual options on Bank Nifty
     log: paperLog(),
     backtest: await rulesBacktest().catch(() => null), // the tab still works if the 60-day download fails
     candles: ((r) => ({ ...r, patterns: r.patterns.map((p) => ({ ...p, t: bars[p.index].t, price: bars[p.index].c })) }))(candles.read(bars)),
@@ -274,22 +275,38 @@ async function paperSell(body) {
   return { ok: true };
 }
 
+// The same chart rule read on Bank Nifty's 5-minute candles.
+async function bankRule() {
+  const bars = await market.intraday(BANK);
+  const sig = opt.chartSignal(bars.map((b) => b.c));
+  return { bars, sig, price: bars.at(-1)?.c ?? null, side: sig.side, reason: sig.reason, stop: sig.stop ?? null, marks: sig.marks.map((m) => ({ ...m, t: bars[m.index].t })) };
+}
+const isLive = (bars) => bars.length > 0 && Date.now() - bars.at(-1).t < 20 * 60e3; // stale bars = market shut
+// An alert each time the rule changes side on one index.
+function switchAlert(symbol, name, key, bars, sig) {
+  if (!isLive(bars)) return;
+  const text = opt.signalAlert(store.get(key), sig, bars.at(-1).c, name);
+  if (text) { raiseAlert(symbol, 'signal', text); store.set(key, sig.side); }
+}
+async function bankTick() {
+  const { bars, sig } = await bankRule();
+  switchAlert(BANK, 'Bank Nifty', 'bankSignal', bars, sig);
+}
+
 // Daily auto-trading of the chart rule with virtual money; runs only while this server is running.
 async function autoTick() {
   const [{ spot, vol }, bars] = await Promise.all([niftyNow(), market.intraday(NIFTY)]);
   const now = Date.now();
-  const live = bars.length > 0 && now - bars.at(-1).t < 20 * 60e3; // stale bars = market shut
+  const live = isLive(bars);
   const sig = opt.chartSignal(bars.map((b) => b.c));
-  if (live) { // an alert each time the rule changes side, whether or not auto-trading is on
-    const text = opt.signalAlert(store.get('paperSignal'), sig, bars.at(-1).c);
-    if (text) { raiseAlert(NIFTY, 'signal', text); store.set('paperSignal', sig.side); }
-  }
+  switchAlert(NIFTY, 'Nifty', 'paperSignal', bars, sig); // whether or not auto-trading is on
   if (!store.get('paperAuto')) return;
   const acct = account();
   const next = opt.autoStep(acct, { side: sig.side, live, now, spot, vol, expiry: expiries(now)[0] });
   if (next !== acct) store.set('paper', next);
 }
 setInterval(() => autoTick().catch((err) => console.error('Auto paper trade:', err.message)), 60e3).unref();
+setInterval(() => bankTick().catch((err) => console.error('Bank Nifty rule:', err.message)), 60e3).unref();
 
 async function runBacktest(q) {
   const symbol = symbolOf(q.get('symbol'));

@@ -572,6 +572,8 @@ async function renderOptions(message = '', isError = false) {
     const a = o.account, sg = o.signal, k = o.candles, bt = o.backtest;
     const lots = Math.max(1, Math.min(100, Number($('#optLots')?.value) || 1));
     const sideChip = sg.side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : sg.side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
+    const chipFor = (side) => side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
+    const bk = o.bank;
     const hhmm = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
     const buyBtn = (type, s) => `<button type="button" data-act="paperBuy" data-type="${type}" data-strike="${s.strike}">Buy ${type}</button>`;
     const contract = (p) => `NIFTY ${esc(p.expiry)} ${p.strike} ${p.type}${p.auto ? ' · auto' : ''}`;
@@ -599,6 +601,11 @@ async function renderOptions(message = '', isError = false) {
         </tbody></table></div>
         <p class="muted">Patterns checked: bullish and bearish engulfing, hammer, shooting star and doji, on candles at least as tall as the session's average. A pattern describes one or two candles that already happened; on 5-minute bars many of them lead nowhere. The auto-trading rule does not use them. Volume is not checked because the index has none.</p>
       </div>
+      ${bk ? `<div class="panel">
+        <div class="panelhead"><h2>Bank Nifty, same rule${bk.price == null ? '' : ` · ${num(bk.price)}`}</h2><span>${chipFor(bk.side)}</span></div>
+        <p>${esc(bk.reason)}.${bk.stop == null ? '' : ` <b>Rule's stop level: Bank Nifty ${bk.side === 'CE' ? 'below' : 'above'} ${num(bk.stop)}</b> (the other side of the opening range).`}</p>
+        <p class="muted">Rule switches this session: ${bk.marks.length ? bk.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. Each switch is posted in the Alerts tab and sent to your phone if phone alerts are on. The chart, option prices, virtual account and backtest on this page are for Nifty only.</p>
+      </div>` : ''}
       ${bt ? `<div class="panel">
         <div class="panelhead"><h2>Rule backtest, last ${bt.days} sessions</h2><span class="muted">${esc(bt.from)} to ${esc(bt.to)} · Nifty ${num(bt.startLevel, 0)} → ${num(bt.endLevel, 0)}</span></div>
         <div class="scroll"><table><thead><tr>${th('Rule')}${th('Trades', 'n')}${th('Winning trades', 'n')}${th('Points before costs', 'n')}${th(`After ${bt.cost} points a trade`, 'n')}${th('Per trade', 'n')}${th('Days up / down', 'n')}${th('Best day', 'n')}${th('Worst day', 'n')}${th('First half', 'n')}${th('Second half', 'n')}</tr></thead><tbody>
@@ -692,19 +699,17 @@ const ALERT_KIND = { move: 'Big day move', range: '52-week level', low20: '20-da
 function renderAlerts(message = '', isBad = false) {
   const a = S.alerts?.alerts || [];
   const ph = S.alerts?.phone || {};
-  // A fresh random topic is offered so nobody can guess it.
-  const topic = ph.topic || `stocks-${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`;
   $('#tab-alerts').innerHTML = `
     <div class="panel">
       <div class="panelhead"><h2>Phone alerts</h2><span class="muted">${ph.topic ? 'On' : 'Off'}</span></div>
       <form id="phoneForm">
-        <label>Topic <input name="topic" value="${esc(topic)}" size="34" ${ph.fixed ? 'readonly' : ''} autocomplete="off"></label>
+        <label>Topic <input name="topic" value="${esc(ph.topic || '')}" placeholder="Not set on this copy of the app" size="34" ${ph.fixed ? 'readonly' : ''} autocomplete="off" required></label>
         ${ph.fixed ? '' : `<button type="submit">${ph.topic ? 'Save' : 'Turn on'}</button>`}
-        ${ph.topic ? '<button type="button" data-act="phoneTest">Send test</button>' : ''}
+        ${ph.topic ? '<button type="button" data-act="phoneTest">Send test</button>' : '<button type="button" data-act="phoneSuggest">Make a new name</button>'}
         ${ph.topic && !ph.fixed ? '<button type="button" class="danger" data-act="phoneOff">Turn off</button>' : ''}
       </form>
       ${message ? `<p class="${isBad ? 'down' : 'up'}" role="status">${esc(message)}</p>` : ''}
-      <p class="muted">To get alerts on your phone: 1) install the free "ntfy" app, 2) press Turn on here, 3) in the ntfy app tap + and subscribe to exactly this topic, 4) press Send test. Every alert below is then also sent to your phone through ntfy.sh. Anyone who knows the topic can read those alerts, so keep it private.</p>
+      <p class="muted">To get alerts on your phone: 1) install the free "ntfy" app, 2) type the topic your phone already uses, or press Make a new name, then press Turn on, 3) in the ntfy app tap + and subscribe to exactly this topic, 4) press Send test. The app on your Mac and the hosted website each keep their own topic, so a topic saved on one does not show on the other. Every alert below is then also sent to your phone through ntfy.sh. Anyone who knows the topic can read those alerts, so keep it private.</p>
     </div>`;
   $('#tab-alerts').innerHTML += `
     <div class="panel">
@@ -831,6 +836,8 @@ const ACTIONS = {
     await afterChange(`Removed ${d.name}.`);
   },
   phoneTest: async () => { try { await api('/api/alerts/phone/test', { method: 'POST', body: {} }); renderAlerts('Test sent. It should reach your phone within a few seconds.'); } catch (err) { renderAlerts(err.message, true); } },
+  // A random name nobody can guess; it is only saved once Turn on is pressed.
+  phoneSuggest: () => { $('#phoneForm').topic.value = `stocks-${crypto.randomUUID().replaceAll('-', '').slice(0, 20)}`; },
   phoneOff: () => savePhone('', 'Phone alerts are off.'),
   readAlerts: async () => { await api('/api/alerts/read', { method: 'POST', body: {} }); await refresh(); },
   clearAlerts: async () => { if (confirm('Delete all alerts?')) { await api('/api/alerts', { method: 'DELETE' }); await refresh(); } },

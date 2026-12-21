@@ -333,6 +333,7 @@ test('options: the rule gives a stop level and an alert only when its side chang
   assert.equal(opt.signalAlert('CE', up, 132), null);
   assert.match(opt.signalAlert(null, up, 132), /call side at Nifty 132.*below 100.*32 points/);
   assert.match(opt.signalAlert('CE', { side: null, stop: null }, 101), /switched off/);
+  assert.match(opt.signalAlert(null, up, 132, 'Bank Nifty'), /call side at Bank Nifty 132.*Bank Nifty below 100/);
   assert.equal(opt.signalAlert(undefined, { side: null, stop: null }, 101), null);
 });
 
