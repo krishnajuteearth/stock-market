@@ -1,6 +1,6 @@
 // Front end. Display only: every number shown here is calculated by the server.
 const $ = (sel, el = document) => el.querySelector(sel);
-const S = { lists: [], symbols: [], list: 'all', tab: 'dashboard', cols: 'market', view: null, alerts: null, cfg: null, meta: null, offline: null, lastOk: null, compare: new Set(), compareData: {}, pending: null, allocKey: '', horizon: 6, expiry: '' };
+const S = { lists: [], symbols: [], list: 'all', tab: 'dashboard', cols: 'market', view: null, alerts: null, cfg: null, meta: null, offline: null, lastOk: null, compare: new Set(), compareData: {}, pending: null, allocKey: '', horizon: 6, expiry: '', attKey: null, attAt: 0, whatIf: Array.from({ length: 4 }, () => ({ symbol: '', amount: '' })) };
 const charts = {};
 const REFRESH_MS = 15000;
 
@@ -154,7 +154,22 @@ function crossText(c) {
   return c ? `<span class="${c.type === 'golden' ? 'up' : 'down'}">${c.type === 'golden' ? 'Golden Cross' : 'Death Cross'}</span> <span class="muted">${day(c.at)}</span>` : '<span class="muted">none recently</span>';
 }
 
+// Slower to work out than prices, so it is refreshed every 5 minutes or when the view changes.
+async function loadAttention() {
+  if (S.attKey === S.list && Date.now() - S.attAt < 5 * 60e3) return;
+  Object.assign(S, { attKey: S.list, attAt: Date.now() });
+  const list = S.list, el = $('#attention');
+  try {
+    const { items } = await api(`/api/attention?list=${list}`);
+    if (list !== S.list) return;
+    const mark = { 1: ['avoid', 'LIMIT'], 2: ['watch', 'RULES'], 3: ['hold', 'NEW'] };
+    el.innerHTML = `<div class="panel"><div class="panelhead"><h2>What needs a look (${items.length})</h2></div>
+      ${items.length ? `<div class="scroll"><table><tbody>${items.map((i) => `<tr>${td(`<span class="chip ${mark[i.level][0]}">${mark[i.level][1]}</span>`)}${td(i.symbol ? `<button type="button" class="link" data-detail="${esc(i.symbol)}">${esc(i.name)}</button>` : esc(i.name), 'wrap')}${td(esc(i.text), 'wrap')}${td(`<button type="button" data-act="goTab" data-to="${i.tab}">Open</button>`)}</tr>`).join('')}</tbody></table></div>` : '<p class="up">Nothing is past your limits, and there are no new alerts today.</p>'}
+      <p class="muted">Limits and rules come from Settings. This shows what is not met, not what to buy or sell.</p></div>`;
+  } catch (err) { S.attKey = null; el.innerHTML = `<div class="panel error">Could not work out what needs a look: ${esc(err.message)}</div>`; }
+}
 function renderDashboard() {
+  loadAttention();
   const v = S.view;
   if (!v) return void ($('#stockTable').innerHTML = `<tbody><tr><td>${S.offline ? 'No data yet.' : 'Loading…'}</td></tr></tbody>`);
   const t = v.totals;
@@ -590,9 +605,10 @@ async function renderOptions(message = '', isError = false) {
       <div class="kpis">
         <div class="kpi"><span>Nifty 50</span><b>${num(o.spot)}</b><i class="${tone(o.quote.change)}">${arrow(o.quote.change)}${signed(o.quote.change)} (${pct(o.quote.changePct)}) ${badge(o.quote)}</i></div>
         <div class="kpi"><span>India VIX</span><b>${num(o.vix)}</b><i class="muted">volatility used for pricing</i></div>
-        <div class="kpi"><span>Virtual account</span><b>${money(a.equity)}</b><i class="${tone(a.pnl)}">${signed(Math.round(a.pnl) || 0, 0)} since start of ${money(a.start)}</i></div>
-        <div class="kpi"><span>Virtual cash free</span><b>${money(a.cash)}</b><i class="muted">${a.open.length} open position(s)</i></div>
-        <div class="kpi"><span>Closed trades</span><b>${a.trades}</b><i class="muted">${a.trades ? `${a.wins} made money` : 'none yet'}</i></div>
+        <div class="kpi"><span>Practice account</span><b>${money(a.equity)}</b><i class="${tone(a.pnl)}">${signed(Math.round(a.pnl) || 0, 0)} since start of ${money(a.start)}</i></div>
+        <div class="kpi"><span>Practice cash free</span><b>${money(a.cash)}</b><i class="muted">${a.open.length} open position(s)</i></div>
+        <div class="kpi"><span>Practice trades closed</span><b>${a.trades}</b><i class="muted">${a.trades ? `${a.wins} made money` : 'none yet'}</i></div>
+        ${o.log ? `<div class="kpi"><span>Daily record balance</span><b>${money(o.log.cash)}</b><i class="${tone(o.log.cash - o.log.start)}">${signed(Math.round(o.log.cash - o.log.start) || 0, 0)} over ${o.log.days.length} recorded day(s)</i></div>` : ''}
       </div>
       <div class="panel">
         <div class="panelhead"><h2>Nifty today, 5-minute candles</h2><span>${sideChip}</span></div>
@@ -611,7 +627,7 @@ async function renderOptions(message = '', isError = false) {
       ${bk ? `<div class="panel">
         <div class="panelhead"><h2>Bank Nifty, same rule${bk.price == null ? '' : ` · ${num(bk.price)}`}</h2><span>${chipFor(bk.side)}</span></div>
         <p>${esc(bk.reason)}.${bk.stop == null ? '' : ` <b>Rule's stop level: Bank Nifty ${bk.side === 'CE' ? 'below' : 'above'} ${num(bk.stop)}</b> (the other side of the opening range).`}</p>
-        <p class="muted">Rule switches this session: ${bk.marks.length ? bk.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. Each switch is posted in the Alerts tab and sent to your phone if phone alerts are on. The chart, option prices and virtual account on this page are for Nifty only.</p>
+        <p class="muted">Rule switches this session: ${bk.marks.length ? bk.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. Each switch is posted in the Alerts tab and sent to your phone if phone alerts are on. The chart, option prices and practice account on this page are for Nifty only.</p>
       </div>` : ''}
       ${btPanel('Nifty', o.backtest)}
       ${btPanel('Bank Nifty', o.bankBacktest)}
@@ -670,6 +686,131 @@ async function renderOptions(message = '', isError = false) {
 }
 async function paperAction(path, body, done) {
   try { await api(path, { method: 'POST', body }); await renderOptions(done); } catch (err) { await renderOptions(err.message, true); }
+}
+
+// ---- my plan ----------------------------------------------------------------
+const months = (n) => (n == null ? 'never at this payment' : n === 0 ? 'no debt' : n < 12 ? `${n} month(s)` : `${Math.floor(n / 12)} yr ${n % 12} mo`);
+const field = (name, label, value, extra = '') => `<label>${label} <input type="number" step="any" min="0" name="${name}" value="${esc(value ?? '')}" ${extra}></label>`;
+async function renderPlan(message = '', isBad = false) {
+  const el = $('#tab-plan');
+  let p;
+  try { p = await api('/api/plan'); } catch (err) { el.innerHTML = `<div class="panel error">${esc(err.message)}</div>`; return; }
+  const m = p.money || {}, x = p.picture, s = p.stats, g = p.goal || {}, w = p.growth;
+  const kpi = (label, value, note, cls = '') => `<div class="kpi"><span>${label}</span><b class="${cls}">${value}</b><i class="muted">${note}</i></div>`;
+  el.innerHTML = `
+    ${message ? `<p class="${isBad ? 'down' : 'up'}" role="status">${esc(message)}</p>` : ''}
+    <div class="panel">
+      <div class="panelhead"><h2>1. My money</h2><span class="muted">Saved only in this app</span></div>
+      <form id="moneyForm" class="row">
+        ${field('income', 'Income / month', m.income, 'required')}${field('expenses', 'Expenses / month, without EMI', m.expenses, 'required')}${field('emi', 'EMI / month', m.emi)}
+        ${field('savings', 'Savings I can reach', m.savings)}${field('debt', 'Total debt', m.debt)}${field('debtRate', 'Debt interest % / year', m.debtRate)}
+        <button class="primary">Work it out</button>
+      </form>
+      ${x ? `<div class="kpis">
+        ${kpi('Left each month', money(x.left), x.left < 0 ? 'more goes out than comes in' : 'after expenses and EMI', x.left < 0 ? 'down' : 'up')}
+        ${kpi('Savings would last', x.monthsCovered == null ? '—' : `${num(x.monthsCovered, 1)} months`, 'if income stopped today')}
+        ${kpi('Income going to EMI', x.emiPct == null ? '—' : `${num(x.emiPct, 0)}%`, 'of each month')}
+        ${kpi('Debt interest', money(x.interestPerMonth), 'cost each month')}
+        ${kpi('Debt clear at EMI only', months(x.clearNow), 'if nothing changes')}
+        ${kpi('Debt clear with all that is left', months(x.clearFaster), 'EMI plus everything left each month')}
+      </div>` : '<p class="muted">Fill this in once to see what is left each month, how long savings last and when the debt ends.</p>'}
+    </div>
+    <div class="panel">
+      <div class="panelhead"><h2>2. Growing my money</h2></div>
+      <form id="goalForm" class="row">
+        ${field('now', 'Invested now', g.now ?? Math.round(S.view?.totals?.value ?? 0))}${field('monthly', 'Add each month', g.monthly)}${field('years', 'For how many years', g.years, 'required max="50"')}
+        ${field('target', "Goal in today's money (optional)", g.target)}${field('inflation', 'Prices rise % / year', g.inflation ?? 6)}
+        <button class="primary">Show growth</button>
+      </form>
+      ${w ? `<p>You would put in <b>${money(w.putIn)}</b> in total, counting what is invested now.${w.targetThen == null ? '' : ` Your goal of ${money(g.target)} today would cost about <b>${money(w.targetThen)}</b> by then.`}</p>
+      <div class="scroll"><table><thead><tr>${th('If it grows each year by')}${th('You would have', 'n')}${th("In today's money", 'n')}${th('If markets fall 30% at the end', 'n')}${g.target == null ? '' : th('Monthly amount to reach the goal', 'n')}</tr></thead><tbody>
+        ${w.rows.map((r) => `<tr>${td(`${r.rate}%`)}${td(money(Math.round(r.end)), 'n')}${td(money(Math.round(r.today)), 'n')}${td(money(Math.round(r.afterFall)), 'n')}${g.target == null ? '' : td(money(Math.round(r.needMonthly)), 'n')}</tr>`).join('')}
+      </tbody></table></div>` : ''}
+      <p class="muted">4%, 8% and 12% are examples, not forecasts. Real returns go up and down and can be negative for years. Tax and charges are not counted.</p>
+    </div>
+    <div class="panel">
+      <div class="panelhead"><h2>3. What if I invest?</h2></div>
+      <form id="whatIfForm">
+        ${S.whatIf.map((a, i) => `<div class="row"><label>Stock or fund <input name="symbol${i}" value="${esc(a.symbol)}" list="whatIfNames" placeholder="${i ? '' : 'type a name'}" autocomplete="off" maxlength="40"></label>${field(`amount${i}`, 'Amount ₹', a.amount)}</div>`).join('')}
+        <datalist id="whatIfNames"></datalist>
+        <button class="primary">Compare</button>
+      </form>
+      <div id="whatIfOut" role="status"></div>
+      <p class="muted">Nothing is bought. It adds the amounts to your holdings on paper and works out the past year again with the new mix. Past ups and downs can be smaller than future ones.</p>
+    </div>
+    <div class="panel">
+      <div class="panelhead"><h2>4. Before a trade: how much can I lose?</h2></div>
+      <form id="sizeForm" class="row">
+        <label>Name <input name="name" placeholder="SETL or NIFTY 25600 PE" maxlength="80"></label>
+        ${field('capital', 'Trading money', p.limits.capital, 'required')}${field('riskPct', 'Most I will lose, %', p.limits.riskPct, 'required')}
+        ${field('entry', 'Entry price', '', 'required')}${field('stop', 'Stop-loss', '', 'required')}${field('target', 'Target', '')}${field('lot', 'Lot size (1 for shares)', 1)}${field('costs', 'All charges ₹', '')}
+        <button class="primary">Work out quantity</button> <button type="button" data-act="journalAdd">Save to journal</button>
+      </form>
+      <div id="sizeOut" role="status"></div>
+      <p class="muted">For a bought option, use the option's price as entry and stop-loss, and its lot size. A stop-loss order can fill at a worse price in a fast market, so the real loss can be bigger. SEBI's study found 87.7% of individual F&amp;O traders lost money in 2025-26, about ₹1.17 lakh net per trader.</p>
+    </div>
+    <div class="panel">
+      <div class="panelhead"><h2>5. My real results</h2><span class="muted">Risk open now: ${money(s.openRisk)}</span></div>
+      <div class="kpis">
+        ${kpi('Profit / loss', s.closed ? money(s.pnl) : '—', `${s.closed} closed trade(s)`, tone(s.pnl))}
+        ${kpi('Trades that won', s.winPct == null ? '—' : `${num(s.winPct, 0)}%`, s.closed < 30 ? 'too few trades to judge yet' : 'of closed trades')}
+        ${kpi('Average result', s.avgR == null ? '—' : `${signed(s.avgR)} × risk`, 'below 0 means the method loses', tone(s.avgR))}
+        ${kpi('Losses in a row', s.worstStreak, 'longest run')}
+        ${kpi('Lost more than planned', s.pastStop, 'stop-loss not kept')}
+      </div>
+      <div class="scroll"><table><thead><tr>${th('Date')}${th('Trade')}${th('Qty', 'n')}${th('Entry', 'n')}${th('Stop', 'n')}${th('Risk', 'n')}${th('Exit', 'n')}${th('Result', 'n')}${th('× risk', 'n')}${th('')}</tr></thead><tbody>
+        ${p.journal.length ? p.journal.map((t) => `<tr>${td(day(t.at))}${td(esc(t.name))}${td(num(t.qty, 0), 'n')}${td(num(t.entry), 'n')}${td(num(t.stop), 'n')}${td(money(t.risk), 'n')}${td(t.exit == null ? `<input type="number" step="any" min="0" id="exit${t.id}" aria-label="Exit price for ${esc(t.name)}"> <button type="button" data-act="journalClose" data-id="${t.id}">Close</button>` : num(t.exit), 'n')}${td(t.exit == null ? 'open' : money(t.pnl), `n ${tone(t.pnl)}`)}${td(t.exit == null ? '—' : signed(t.r), `n ${tone(t.r)}`)}${td(`<button type="button" class="danger" data-act="journalDelete" data-id="${t.id}">Delete</button>`)}</tr>`).join('') : '<tr><td colspan="10" class="wrap">No trades yet. Work out a quantity above, then press Save to journal.</td></tr>'}
+      </tbody></table></div>
+      <p class="muted">This is a record you keep. The app never places an order.</p>
+    </div>`;
+}
+async function showWhatIf(f) {
+  const out = $('#whatIfOut');
+  S.whatIf = S.whatIf.map((_, i) => ({ symbol: f.elements[`symbol${i}`].value.trim(), amount: f.elements[`amount${i}`].value }));
+  const half = S.whatIf.find((a) => Boolean(a.symbol) !== Number(a.amount) > 0);
+  if (half) return void (out.innerHTML = `<p class="down">${half.symbol ? `Type an amount for ${esc(half.symbol)}` : 'Pick a stock or fund for each amount'}.</p>`);
+  out.innerHTML = '<p class="muted">Working it out…</p>';
+  try {
+    const { added, before: b, after: a } = await api('/api/whatif', { method: 'POST', body: { list: S.list, adds: S.whatIf.filter((x) => x.symbol) } });
+    const p1 = (v) => (ok(v) ? `${num(v, 1)}%` : '—');
+    const drop = (r) => (ok(r.maxDrawdownPct) ? `-${p1(r.maxDrawdownPct)} (${money(Math.round((r.total * r.maxDrawdownPct) / 100))})` : '—');
+    const row = (label, get) => `<tr>${td(label)}${td(b.empty ? '—' : get(b), 'n')}${td(get(a), 'n')}</tr>`;
+    out.innerHTML = `<div class="scroll"><table><thead><tr>${th('')}${th('Today', 'n')}${th(`After adding ${money(added)}`, 'n')}</tr></thead><tbody>
+      ${row('Total value', (r) => money(r.total))}
+      ${row('Largest holding', (r) => `${esc(r.stocks[0].symbol)} ${p1(r.stocks[0].weightPct)}`)}
+      ${row('Largest sector', (r) => `${esc(r.sectors[0].sector)} ${p1(r.sectors[0].weightPct)}`)}
+      ${row('Behaves like this many equal holdings', (r) => num(r.effectiveHoldings, 1))}
+      ${row('Yearly ups and downs', (r) => p1(r.volatilityPct))}
+      ${row('Worst fall in the past year', drop)}
+      ${row('Over your limits', (r) => r.flags.length || 'none')}
+    </tbody></table></div>
+    ${a.flags.length ? `<ul class="flags">${a.flags.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+    ${a.sectors.some((s) => s.sector === 'Funds') ? '<p class="muted">Funds are shown as one group, and each fund counts as one holding here. A broad index fund holds many companies, so being over a limit there means less than for one stock; a gold or single-sector fund does not spread risk the same way.</p>' : ''}
+    ${a.missingHistory.length ? `<p class="muted">Left out of the ups-and-downs and fall figures, for lack of price history: ${esc(a.missingHistory.join(', '))}.</p>` : ''}`;
+  } catch (err) { out.innerHTML = `<p class="down">${esc(err.message)}</p>`; }
+}
+let namesTimer;
+document.addEventListener('input', (e) => {
+  if (e.target.getAttribute('list') !== 'whatIfNames') return;
+  clearTimeout(namesTimer);
+  const text = e.target.value.trim();
+  if (text.length < 2) return;
+  namesTimer = setTimeout(async () => {
+    const found = await api(`/api/search?q=${encodeURIComponent(text)}`).catch(() => []);
+    const box = $('#whatIfNames');
+    if (box) box.innerHTML = found.filter((s) => s.type !== 'INDEX').map((s) => `<option value="${esc(s.symbol)}">${esc(s.name)} · ${esc(s.exchange)}</option>`).join('');
+  }, 300);
+});
+const formBody = (f) => Object.fromEntries(new FormData(f));
+async function planCall(fn, done) { try { await fn(); await renderPlan(done); } catch (err) { await renderPlan(err.message, true); } }
+async function showSize(f) {
+  const out = $('#sizeOut');
+  try {
+    const z = await api('/api/plan/size', { method: 'POST', body: formBody(f) });
+    out.innerHTML = z.qty
+      ? `<p><b>${esc(z.side)} up to ${num(z.qty, 0)}</b>${Number(f.lot.value) > 1 ? ` (${z.lots} lot(s))` : ''}, using ${money(z.money)}. At the stop-loss you lose <b class="down">${money(z.loss)}</b>; your limit is ${money(z.limit)}.${z.capped ? ' The quantity is held down by your trading money, not by the risk limit.' : ''}${z.gain == null ? '' : z.gain > 0 ? ` At the target you make <b class="up">${money(z.gain)}</b>, ${num(z.rewardRisk, 1)} times the loss. This kind of trade must win more than ${num(z.breakEvenWinPct, 0)}% of the time just to break even.` : ' At this target the charges eat the whole gain.'}</p>`
+      : `<p class="down"><b>Too big for your limit.</b> The smallest quantity would risk ${money(z.oneLotRisk)}, your limit is ${money(z.limit)}, or it costs more than your trading money.</p>`;
+  } catch (err) { out.innerHTML = `<p class="down">${esc(err.message)}</p>`; }
 }
 
 // ---- scanner ----------------------------------------------------------------
@@ -799,7 +940,7 @@ async function putConfig(body, message) {
 const renderSettingsError = (text) => { const el = $('#cfgForm [role="status"]'); el.textContent = `Not saved: ${text}`; el.className = 'error'; };
 
 // ---- navigation and events --------------------------------------------------
-const RENDER = { dashboard: renderDashboard, manage: renderManage, strategy: renderStrategy, research: renderResearch, trends: renderTrends, options: () => renderOptions(), scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
+const RENDER = { dashboard: renderDashboard, plan: () => renderPlan(), manage: renderManage, strategy: renderStrategy, research: renderResearch, trends: renderTrends, options: () => renderOptions(), scanner: renderScanner, compare: renderCompare, backtest: renderBacktest, risk: renderRisk, alerts: renderAlerts, settings: () => renderSettings() };
 function showTab(tab) {
   S.tab = tab;
   document.querySelectorAll('main > section').forEach((s) => (s.hidden = s.id !== `tab-${tab}`));
@@ -813,10 +954,19 @@ function setTheme(theme) {
 }
 
 const ACTIONS = {
+  goTab: (d) => showTab(d.to),
+  // Stays on the filled-in form when something is wrong, so nothing has to be typed again.
+  journalAdd: async () => {
+    const f = $('#sizeForm');
+    if (!f.reportValidity()) return;
+    try { await api('/api/journal', { method: 'POST', body: formBody(f) }); await renderPlan('Saved to the journal.'); } catch (err) { $('#sizeOut').innerHTML = `<p class="down">${esc(err.message)}</p>`; }
+  },
+  journalClose: (d) => planCall(() => api(`/api/journal/${d.id}`, { method: 'PATCH', body: { exit: $(`#exit${d.id}`).value } }), 'Trade closed.'),
+  journalDelete: (d) => confirm('Delete this trade from the journal?') && planCall(() => api(`/api/journal/${d.id}`, { method: 'DELETE' }), 'Deleted.'),
   paperBuy: (d) => paperAction('/api/paper/buy', { type: d.type, strike: Number(d.strike), expiry: S.expiry, lots: Number($('#optLots').value) }, `Bought ${$('#optLots').value} lot(s) of ${d.strike} ${d.type} with virtual money.`),
   paperSell: (d) => paperAction('/api/paper/sell', { id: Number(d.id) }, 'Sold. Result is under Closed trades.'),
   paperAuto: (d) => paperAction('/api/paper/auto', { on: d.on === '1' }, d.on === '1' ? 'Auto-trading is on. It acts during market hours while the app is running.' : 'Auto-trading is off.'),
-  paperReset: () => confirm('Reset the virtual account? Open positions and trade history are cleared.') && paperAction('/api/paper/reset', {}, 'Virtual account reset.'),
+  paperReset: () => confirm('Reset the practice account? Open positions and trade history are cleared.') && paperAction('/api/paper/reset', {}, 'Practice account reset.'),
   closeAdd: () => $('#addDlg').close(),
   closeDetail: () => $('#detailDlg').close(),
   openList: async (d) => { S.list = d.id; $('#listSel').value = d.id; await refresh(); renderManage(); },
@@ -869,6 +1019,10 @@ document.addEventListener('submit', async (e) => {
   if (id === 'cfgForm') return saveSettings(e);
   if (id === 'btForm') return runBacktest(e);
   e.preventDefault();
+  if (id === 'moneyForm') return planCall(() => api('/api/plan/money', { method: 'POST', body: formBody(e.target) }), 'Saved.');
+  if (id === 'goalForm') return planCall(() => api('/api/plan/goal', { method: 'POST', body: formBody(e.target) }), 'Saved.');
+  if (id === 'whatIfForm') return showWhatIf(e.target);
+  if (id === 'sizeForm') return showSize(e.target);
   if (id === 'phoneForm') return savePhone(e.target.topic.value.trim(), 'Phone alerts are on. Subscribe to this topic in the ntfy app, then press Send test.');
   try {
     if (id === 'newList') {

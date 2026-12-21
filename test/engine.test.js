@@ -12,6 +12,8 @@ import { scan, rank } from '../lib/scanner.js';
 import { review, rankReviews, exitLevels } from '../lib/strategy.js';
 import { scenarioTable } from '../lib/research.js';
 import { trailingReturn, momentumBacktest } from '../lib/trends.js';
+import { attention } from '../lib/attention.js';
+import * as plan from '../lib/plan.js';
 import * as opt from '../lib/options.js';
 import * as candles from '../lib/candles.js';
 import { replayDay, replay } from '../lib/intraday.js';
@@ -378,4 +380,49 @@ test('intraday replay: acts at the close, flat by 15:15, capped entries, no peek
   assert.deepEqual(replayDay(full, () => 'CE').map((t) => [t.entry, t.exit]), [[100, 171]]);
   const r = replay([bars, bars], rule, { costPoints: 1 });
   assert.deepEqual([r.days, r.trades, r.wins, r.points, r.daysDown, r.worstDay], [2, 4, 2, -14, 2, -7]);
+});
+
+test('plan: money left, debt payoff, trade size and journal results', () => {
+  const p = plan.moneyPicture({ income: 50000, expenses: 30000, emi: 10000, savings: 80000, debt: 100000, debtRate: 0 });
+  assert.deepEqual([p.left, p.monthsCovered, p.emiPct, p.clearNow, p.clearFaster], [10000, 2, 20, 10, 5]);
+  assert.equal(plan.monthsToClear(100000, 24, 2000), null); // interest alone is 2,000 a month
+  assert.equal(plan.monthsToClear(100000, 12, 8885), 12);
+
+  const t = plan.sizeTrade({ capital: 100000, riskPct: 1, entry: 100, stop: 95, target: 110 });
+  assert.deepEqual([t.side, t.qty, t.loss, t.gain, t.rewardRisk], ['Buy', 200, 1000, 2000, 2]);
+  close(t.breakEvenWinPct, 100 / 3);
+  // one Nifty lot risking 20 points of premium is 1,300: over a 1,000 limit, so nothing fits
+  const o = plan.sizeTrade({ capital: 100000, riskPct: 1, entry: 80, stop: 60, lot: 65 });
+  assert.deepEqual([o.qty, o.oneLotRisk, o.loss], [0, 1300, 0]);
+  assert.equal(plan.sizeTrade({ capital: 1000, riskPct: 50, entry: 100, stop: 99 }).capped, true); // cash, not risk, is the limit
+
+  const trade = (exit, exitAt) => ({ entry: 100, stop: 95, qty: 10, costs: 0, risk: 50, exit, exitAt });
+  const s = plan.journalStats([trade(110, 1), trade(95, 2), trade(90, 3), trade(null, null)]);
+  assert.deepEqual([s.closed, s.pnl, s.worstStreak, s.pastStop, s.openRisk], [3, -50, 2, 1, 50]);
+  close(s.avgR, -1 / 3);
+});
+
+test('plan: growth at assumed returns and the monthly amount a goal needs', () => {
+  const flat = plan.growth({ now: 1000, monthly: 100, years: 1, target: 3400, inflation: 0 }, [0]);
+  assert.deepEqual([flat.putIn, flat.rows[0].end, flat.rows[0].needMonthly], [2200, 2200, 200]);
+  const g = { now: 100000, monthly: 0, years: 10, target: null, inflation: 6 };
+  const [r] = plan.growth(g, [6]).rows;
+  close(r.end, 100000 * 1.06 ** 10, 1e-4);
+  close(r.today, 100000, 1e-4); // growing only as fast as prices means no real gain
+  // paying in the needed amount really does reach the goal
+  const need = plan.growth({ ...g, target: 500000 }, [12]).rows[0].needMonthly;
+  close(plan.growth({ ...g, monthly: need }, [12]).rows[0].today, 500000, 1e-3);
+});
+
+test('attention: limits first, then rules, then the newest alert per stock from the last day', () => {
+  const c = (lens, status) => ({ lens, status });
+  const row = (symbol, pnlPct, broken, price = 10) => ({ symbol, name: symbol, price, pnlPct, checks: ['a', 'b', 'c', 'd', 'e'].map((l, i) => c(l, i < broken ? 'broken' : 'met')) });
+  const items = attention({
+    now: 10 * DAY, stopLossPct: 15, flags: ['X is 60%'],
+    reviews: [row('OK', 5, 3), row('WEAK', -5, 4), row('LOSS', -20, 1), row('SPLIT', -97, 5), row('NOPRICE', null, 0, null)],
+    alerts: [{ at: 10 * DAY - 1, symbol: 'OK', message: 'new' }, { at: 10 * DAY - 2, symbol: 'OK', message: 'older' }, { at: 8 * DAY, symbol: 'WEAK', message: 'too old' }],
+  });
+  assert.deepEqual(items.map((i) => `${i.level}:${i.symbol}`), ['1:null', '1:LOSS', '1:SPLIT', '1:NOPRICE', '2:WEAK', '3:OK']);
+  assert.match(items[2].text, /split or bonus/);
+  assert.equal(items.at(-1).text, 'new');
 });

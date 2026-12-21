@@ -17,6 +17,8 @@ import { backtest } from './lib/backtest.js';
 import { scan, rank } from './lib/scanner.js';
 import { review, rankReviews, exitLevels } from './lib/strategy.js';
 import { scenarioTable } from './lib/research.js';
+import * as plan from './lib/plan.js';
+import { attention } from './lib/attention.js';
 import { NIFTY50, trailingReturn, momentumBacktest } from './lib/trends.js';
 import * as opt from './lib/options.js';
 import * as candles from './lib/candles.js';
@@ -114,12 +116,38 @@ async function view(param) {
   return { rows: rows.map(({ price, prevClose, ...r }) => ({ ...r, stock: stocks[r.symbol] })), totals, at: Date.now(), provider: market.provider };
 }
 
-async function riskFor(param) {
-  const { rows } = await view(param);
-  const held = rows.filter((r) => r.value > 0);
+const heldIn = async (param) => (await view(param)).rows.filter((r) => r.value > 0);
+async function riskFor(param, given = null) {
+  const held = given || await heldIn(param);
   const histories = {};
   await Promise.all(held.map(async (r) => { histories[r.symbol] = await market.history(r.symbol).catch(() => []); }));
   return risk(held.map((r) => ({ symbol: r.symbol, name: r.name, sector: r.sector, value: r.value })), histories, config().risk);
+}
+
+// Your holdings today against the same holdings plus the amounts you are thinking of adding.
+// shortcut: Yahoo lists Indian ETFs as plain shares, so the name decides; a fund without these words shows as Unknown.
+const isFund = (hit, name) => hit?.type === 'ETF' || /\b(ETF|BeES|Exchange Traded Fund)\b/i.test(name || '');
+async function whatIf(body) {
+  const adds = (Array.isArray(body.adds) ? body.adds : []).slice(0, 10).map((a) => ({ symbol: symbolOf(a.symbol), value: amountOf(a.amount, 'Amount') })).filter((a) => a.value > 0);
+  if (!adds.length) throw bad('Add at least one stock or fund with an amount');
+  const held = await heldIn(body.list);
+  const after = new Map(held.map((h) => [h.symbol, { ...h }]));
+  for (const { symbol, value } of adds) {
+    if (after.has(symbol)) { after.get(symbol).value += value; continue; }
+    const s = await market.getStock(symbol, config());
+    if (s.error || s.quote?.price == null) throw bad(`No price found for ${symbol}. Pick it from the suggestions, for example NIFTYBEES.NS`);
+    if (symbol.startsWith('^')) throw bad(`${symbol} is an index, which cannot be bought. Use a fund that follows it`);
+    if (s.quote.currency !== 'INR') throw bad(`${symbol} is priced in ${s.quote.currency}. This check works in rupees only`);
+    const hit = (await market.search(symbol).catch(() => [])).find((x) => x.symbol === symbol);
+    after.set(symbol, { symbol, name: s.quote.name, sector: hit?.sector || (isFund(hit, s.quote.name) ? 'Funds' : null), value });
+  }
+  const [before, then] = await Promise.all([held.length ? riskFor(null, held) : { empty: true }, riskFor(null, [...after.values()])]);
+  return { added: adds.reduce((s, a) => s + a.value, 0), before, after: then };
+}
+
+async function attentionFor(param) {
+  const [s, r] = await Promise.all([strategyFor(param), riskFor(param)]);
+  return { items: attention({ reviews: s.rows, flags: r.flags || [], alerts: store.alerts(), now: Date.now(), stopLossPct: s.limits.stopLossPct }), at: Date.now() };
 }
 
 async function history(symbol) {
@@ -309,6 +337,45 @@ async function autoTick() {
 setInterval(() => autoTick().catch((err) => console.error('Auto paper trade:', err.message)), 60e3).unref();
 setInterval(() => bankTick().catch((err) => console.error('Bank Nifty rule:', err.message)), 60e3).unref();
 
+// ---- plan: money picture, trade size, journal --------------------------------
+const MONEY_FIELDS = { income: 'Monthly income', expenses: 'Monthly expenses', emi: 'Monthly EMI', savings: 'Savings', debt: 'Total debt', debtRate: 'Debt interest rate' };
+const moreThanZero = (v, field) => { const n = amountOf(v, field); if (!(n > 0)) throw bad(`${field} must be more than 0`); return n; };
+const optional = (v, field, read = amountOf) => (v == null || v === '' ? null : read(v, field));
+function tradeOf(body) {
+  const t = {
+    capital: moreThanZero(body.capital, 'Trading money'), riskPct: moreThanZero(body.riskPct, 'Risk %'),
+    entry: moreThanZero(body.entry, 'Entry'), stop: moreThanZero(body.stop, 'Stop-loss'),
+    target: optional(body.target, 'Target', moreThanZero), lot: moreThanZero(body.lot || 1, 'Lot size'), costs: optional(body.costs, 'Charges') ?? 0,
+  };
+  if (t.riskPct > 100) throw bad('Risk % cannot be more than 100');
+  if (!Number.isInteger(t.lot)) throw bad('Lot size must be a whole number');
+  if (t.stop === t.entry) throw bad('Stop-loss must be different from entry');
+  if (t.target != null && (t.target > t.entry) !== (t.stop < t.entry)) throw bad('Target and stop-loss must be on opposite sides of entry');
+  return t;
+}
+function planFor() {
+  const goal = store.get('planGoal') || null, money = store.get('planMoney') || null, journal = store.get('journal') || [], limits = store.get('planLimits') || { capital: null, riskPct: 1 };
+  return {
+    goal, growth: goal && plan.growth(goal),
+    money, picture: money && plan.moneyPicture(money), limits, stats: plan.journalStats(journal),
+    journal: journal.map((t) => ({ ...t, ...(t.exit == null ? {} : plan.closedResult(t)) })).reverse(),
+  };
+}
+function addTrade(body) {
+  const t = tradeOf(body), size = plan.sizeTrade(t);
+  if (!size.qty) throw bad('No quantity fits inside your risk limit, so there is nothing to save');
+  const journal = store.get('journal') || [];
+  store.set('planLimits', { capital: t.capital, riskPct: t.riskPct });
+  store.set('journal', [...journal, { id: Math.max(0, ...journal.map((x) => x.id)) + 1, at: Date.now(), name: textOf(body.name, 'Name'), entry: t.entry, stop: t.stop, target: t.target, qty: size.qty, costs: t.costs, risk: size.loss, exit: null, exitAt: null }]);
+  return { ok: true };
+}
+function changeTrade(id, change) {
+  const journal = store.get('journal') || [];
+  if (!journal.some((t) => t.id === id)) throw new HttpError(404, 'That trade is not in the journal');
+  store.set('journal', journal.flatMap((t) => (t.id === id ? change(t) : [t])));
+  return { ok: true };
+}
+
 async function runBacktest(q) {
   const symbol = symbolOf(q.get('symbol'));
   const cfg = config();
@@ -407,6 +474,23 @@ const routes = [
   ['GET', /^\/api\/research$/, ({ q }) => researchFor(q.get('list'))],
   ['GET', /^\/api\/trends$/, ({ q }) => trendsFor(q)],
   ['GET', /^\/api\/options$/, ({ q }) => optionsFor(q)],
+  ['GET', /^\/api\/attention$/, ({ q }) => attentionFor(q.get('list'))],
+  ['POST', /^\/api\/whatif$/, ({ body }) => whatIf(body)],
+  ['GET', /^\/api\/plan$/, () => planFor()],
+  ['POST', /^\/api\/plan\/money$/, ({ body }) => {
+    store.set('planMoney', Object.fromEntries(Object.entries(MONEY_FIELDS).map(([k, label]) => [k, amountOf(body[k] || 0, label)])));
+    return planFor();
+  }],
+  ['POST', /^\/api\/plan\/goal$/, ({ body }) => {
+    const g = { now: amountOf(body.now, 'Invested now'), monthly: amountOf(body.monthly, 'Each month'), years: moreThanZero(body.years, 'Years'), target: optional(body.target, 'Goal', moreThanZero), inflation: amountOf(body.inflation, 'Price rise') };
+    if (g.years > 50 || g.inflation > 50) throw bad('Years and price rise can be at most 50');
+    store.set('planGoal', g);
+    return planFor();
+  }],
+  ['POST', /^\/api\/plan\/size$/, ({ body }) => plan.sizeTrade(tradeOf(body))],
+  ['POST', /^\/api\/journal$/, ({ body }) => addTrade(body)],
+  ['PATCH', /^\/api\/journal\/(\d+)$/, ({ m, body }) => { if (body.exit == null || body.exit === '') throw bad('Type the exit price first'); const exit = amountOf(body.exit, 'Exit price'); return changeTrade(Number(m[1]), (t) => [{ ...t, exit, exitAt: Date.now() }]); }],
+  ['DELETE', /^\/api\/journal\/(\d+)$/, ({ m }) => changeTrade(Number(m[1]), () => [])],
   ['POST', /^\/api\/paper\/buy$/, ({ body }) => paperBuy(body)],
   ['POST', /^\/api\/paper\/sell$/, ({ body }) => paperSell(body)],
   ['POST', /^\/api\/paper\/auto$/, ({ body }) => { store.set('paperAuto', body.on === true); return { ok: true }; }],
