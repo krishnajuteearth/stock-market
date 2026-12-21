@@ -19,6 +19,7 @@ import { review, rankReviews, exitLevels } from './lib/strategy.js';
 import { scenarioTable } from './lib/research.js';
 import { NIFTY50, trailingReturn, momentumBacktest } from './lib/trends.js';
 import * as opt from './lib/options.js';
+import * as candles from './lib/candles.js';
 import { alertState, diffAlerts } from './lib/alerts.js';
 import * as csv from './lib/csv.js';
 
@@ -214,10 +215,11 @@ async function optionsFor(q) {
   const strikes = Array.from({ length: 11 }, (_, i) => mid + (i - 5) * opt.STEP).map((strike) => ({ strike, ce: price('CE', strike, expiry), pe: price('PE', strike, expiry) }));
   return {
     quote, spot, vix, expiry, expiries: dates, atm: mid, lot: opt.LOT, strikes,
-    bars: bars.map((b, i) => ({ t: b.t, c: b.c, fast: sig.fast[i] ?? null, slow: sig.slow[i] ?? null })),
+    bars: bars.map((b, i) => ({ ...b, fast: sig.fast[i] ?? null, slow: sig.slow[i] ?? null })),
     signal: { side: sig.side, reason: sig.reason, marks: sig.marks.map((m) => ({ ...m, t: bars[m.index].t })) },
     account: opt.mark(account(), (p) => price(p.type, p.strike, p.expiry)),
     auto: !!store.get('paperAuto'),
+    candles: ((r) => ({ ...r, patterns: r.patterns.map((p) => ({ ...p, t: bars[p.index].t, price: bars[p.index].c })) }))(candles.read(bars)),
     at: now,
   };
 }

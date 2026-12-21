@@ -13,6 +13,8 @@ import { review, rankReviews, exitLevels } from '../lib/strategy.js';
 import { scenarioTable } from '../lib/research.js';
 import { trailingReturn, momentumBacktest } from '../lib/trends.js';
 import * as opt from '../lib/options.js';
+import * as candles from '../lib/candles.js';
+import { replayDay, replay } from '../lib/intraday.js';
 
 const DAY = 864e5;
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
@@ -303,4 +305,47 @@ test('options auto-trading: enters on the rule, exits when it flips, at 15:15 an
   const old = opt.autoStep(opt.newAccount(), { ...ctx, side: 'CE', now: at('10:00') });
   const next = opt.autoStep(old, { ...ctx, side: 'CE', now: at('10:00') + 864e5 });
   assert.deepEqual([next.closed.length, next.open.length, next.open[0].at], [1, 1, at('10:00') + 864e5]);
+});
+
+test('candles: patterns, structure and where price sits in the day', () => {
+  const bar = (o, h, l, c) => ({ o, h, l, c });
+  const names = (bars) => candles.patterns(bars).map((p) => `${p.index}:${p.name}`);
+  // falling candle then a bigger rising one that covers it, and the mirror
+  assert.deepEqual(names([bar(105, 106, 99, 100), bar(99, 108, 98, 107)]), ['1:Bullish engulfing']);
+  assert.deepEqual(names([bar(100, 106, 99, 105), bar(106, 107, 97, 98)]), ['1:Bearish engulfing']);
+  const fall = [bar(110, 111, 107, 108), bar(108, 109, 105, 106), bar(106, 107, 103, 104), bar(104, 105, 101, 102)];
+  const rise = [bar(100, 103, 99, 102), bar(102, 105, 101, 104), bar(104, 107, 103, 106), bar(106, 109, 105, 108)];
+  assert.deepEqual(names([...fall, bar(101, 101.4, 96, 102)]), ['4:Hammer']); // long lower wick after a fall
+  assert.deepEqual(names([...rise, bar(109, 114, 108.6, 108)]), ['4:Shooting star']); // long upper wick after a rise
+  assert.deepEqual(names([...rise, bar(101, 101.4, 96, 102)]), []); // same shape after a rise is not a hammer
+  assert.deepEqual(names([...rise, bar(108, 112, 104, 108.2)]), ['4:Doji']);
+  assert.deepEqual(names([...rise, bar(108, 108.3, 107.9, 108.01)]), []); // tiny candle: ignored
+  assert.ok(candles.patterns([...fall, bar(101, 101.4, 96, 102)])[0].meaning.length > 20);
+
+  assert.equal(candles.structure(rise), null);
+  assert.equal(candles.structure([...rise, ...rise.map((b) => bar(b.o + 8, b.h + 8, b.l + 8, b.c + 8))]), 'up');
+  assert.equal(candles.structure([...fall, ...fall.map((b) => bar(b.o - 8, b.h - 8, b.l - 8, b.c - 8))]), 'down');
+  assert.equal(candles.structure([...rise, ...rise]), 'sideways'); // same high, higher low: no clear step
+
+  const r = candles.read(rise);
+  assert.deepEqual([r.dayHigh, r.dayLow, r.green, r.red], [109, 99, 4, 0]);
+  close(r.positionPct, 90, 1e-9);
+});
+
+test('intraday replay: acts at the close, flat by 15:15, capped entries, no peeking ahead', () => {
+  const t0 = Date.parse('2026-12-18T09:15:00+05:30');
+  const day = (closes) => closes.map((c, i) => ({ t: t0 + i * 5 * 6e4, o: c, h: c, l: c, c }));
+  const bars = day([100, 101, 105, 103, 110, 108]);
+  const seen = [];
+  const rule = (b) => { seen.push(b.length); return b.length === 2 ? 'CE' : b.length === 3 ? 'CE' : b.length === 4 ? 'PE' : null; };
+  // long at 101, flipped short at 103 (+2), short covered at 110 (-7)
+  assert.deepEqual(replayDay(bars, rule).map((t) => [t.side, t.entry, t.exit, t.points]), [['CE', 101, 103, 2], ['PE', 103, 110, -7]]);
+  assert.deepEqual(seen, [1, 2, 3, 4, 5]); // never shown a later candle, and not asked on the last one
+  assert.equal(replayDay(bars, () => 'CE', { maxPerDay: 1 }).length, 1);
+  assert.deepEqual(replayDay(bars, () => 'CE').map((t) => t.points), [8]); // held to the last candle
+  // 15:15 cut-off: 72 candles in, the position is closed and nothing new opens
+  const full = day(Array.from({ length: 75 }, (_, i) => 100 + i));
+  assert.deepEqual(replayDay(full, () => 'CE').map((t) => [t.entry, t.exit]), [[100, 171]]);
+  const r = replay([bars, bars], rule, { costPoints: 1 });
+  assert.deepEqual([r.days, r.trades, r.wins, r.points, r.daysDown, r.worstDay], [2, 4, 2, -14, 2, -7]);
 });

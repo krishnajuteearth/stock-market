@@ -60,7 +60,7 @@ function chart(id, config) {
   Chart.defaults.maintainAspectRatio = false;
   charts[id] = new Chart(el, config);
 }
-const line = (label, data, color, extra = {}) => ({ label, data, borderColor: color, backgroundColor: color, borderWidth: 1.5, pointRadius: 0, tension: 0, spanGaps: true, ...extra });
+const line = (label, data, color, extra = {}) => ({ type: 'line', label, data, borderColor: color, backgroundColor: color, borderWidth: 1.5, pointRadius: 0, tension: 0, spanGaps: true, ...extra });
 const lineOptions = (yTitle) => ({ interaction: { mode: 'index', intersect: false }, scales: { x: { ticks: { maxTicksLimit: 8, maxRotation: 0 } }, y: { title: { display: Boolean(yTitle), text: yTitle } } }, plugins: { legend: { labels: { boxWidth: 12 } } } });
 
 // ---- data -------------------------------------------------------------------
@@ -569,7 +569,7 @@ async function renderOptions(message = '', isError = false) {
   try {
     const o = await api(`/api/options?expiry=${encodeURIComponent(S.expiry)}`);
     S.expiry = o.expiry;
-    const a = o.account, sg = o.signal;
+    const a = o.account, sg = o.signal, k = o.candles;
     const lots = Math.max(1, Math.min(100, Number($('#optLots')?.value) || 1));
     const sideChip = sg.side === 'CE' ? '<span class="chip strong-buy">CALL SIDE (CE)</span>' : sg.side === 'PE' ? '<span class="chip avoid">PUT SIDE (PE)</span>' : '<span class="chip hold">NO SIGNAL</span>';
     const hhmm = (t) => new Date(t).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' });
@@ -586,10 +586,18 @@ async function renderOptions(message = '', isError = false) {
         <div class="kpi"><span>Closed trades</span><b>${a.trades}</b><i class="muted">${a.trades ? `${a.wins} made money` : 'none yet'}</i></div>
       </div>
       <div class="panel">
-        <div class="panelhead"><h2>Nifty today, 5-minute chart</h2><span>${sideChip}</span></div>
+        <div class="panelhead"><h2>Nifty today, 5-minute candles</h2><span>${sideChip}</span></div>
         <p>${esc(sg.reason)}.</p>
-        <div class="chartbox"><canvas id="niftyChart" aria-label="Nifty 5-minute chart with 9 and 21 EMA and rule switch points"></canvas></div>
+        <div class="chartbox"><canvas id="niftyChart" aria-label="Nifty 5-minute candlestick chart with 9 and 21 EMA and rule switch points"></canvas></div>
         <p class="muted">Rule switches this session: ${sg.marks.length ? sg.marks.map((m) => `${hhmm(m.t)} ${m.side ? `${m.side} side on` : 'signal off'} at ${num(m.price)}`).join(' · ') : 'none'}. The rule: call side when price is above the first 15 minutes' high and the 9 EMA is above the 21 EMA; put side when both are the other way; otherwise no signal. It is a fixed rule drawn on the chart, not a prediction, and it is often wrong on sideways days.</p>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h2>Candle read</h2><span class="muted">${k.green} rising · ${k.red} falling candles</span></div>
+        <p>Last three candles against the three before: <b>${k.structure === 'up' ? 'higher highs and higher lows (stepping up)' : k.structure === 'down' ? 'lower highs and lower lows (stepping down)' : k.structure === 'sideways' ? 'no clear step either way (sideways)' : 'too few candles yet'}</b>. Day's range ${num(k.dayLow)} to ${num(k.dayHigh)}; the last close sits ${k.positionPct == null ? '—' : `${num(k.positionPct, 0)}%`} of the way up it.</p>
+        <div class="scroll"><table><thead><tr>${th('Time')}${th('Pattern')}${th('Nifty', 'n')}${th('What the candle shows')}</tr></thead><tbody>
+          ${k.patterns.length ? k.patterns.slice(-12).reverse().map((p) => `<tr>${td(hhmm(p.t))}${td(esc(p.name), p.bias === 'bullish' ? 'up' : p.bias === 'bearish' ? 'down' : '')}${td(num(p.price), 'n')}${td(esc(p.meaning), 'wrap')}</tr>`).join('') : '<tr><td colspan="4" class="wrap">No candle patterns found in this session yet.</td></tr>'}
+        </tbody></table></div>
+        <p class="muted">Patterns checked: bullish and bearish engulfing, hammer, shooting star and doji, on candles at least as tall as the session's average. A pattern describes one or two candles that already happened; on 5-minute bars many of them lead nowhere. The auto-trading rule does not use them. Volume is not checked because the index has none.</p>
       </div>
       <div class="panel">
         <div class="panelhead"><h2>Daily auto-trading (virtual money)</h2><button type="button" data-act="paperAuto" data-on="${o.auto ? '' : '1'}" aria-pressed="${o.auto}">${o.auto ? 'On · turn off' : 'Off · turn on'}</button></div>
@@ -624,8 +632,15 @@ async function renderOptions(message = '', isError = false) {
         </div>
       </div>`;
     const mark = (side) => o.bars.map((b) => (sg.marks.some((m) => m.t === b.t && m.side === side) ? b.c : null));
-    const dots = (label, side, color) => ({ label, data: mark(side), borderColor: color, backgroundColor: color, pointRadius: 5, showLine: false });
-    chart('niftyChart', { type: 'line', data: { labels: o.bars.map((b) => hhmm(b.t)), datasets: [line('Nifty', o.bars.map((b) => b.c), css('--text')), line('9 EMA', o.bars.map((b) => b.fast), css('--accent')), line('21 EMA', o.bars.map((b) => b.slow), css('--muted')), dots('Call side on', 'CE', css('--up')), dots('Put side on', 'PE', css('--down')), dots('Signal off', null, css('--warn'))] }, options: lineOptions('') });
+    const dots = (label, side, color) => ({ type: 'line', label, data: mark(side), borderColor: color, backgroundColor: color, pointRadius: 5, showLine: false });
+    // Candles drawn as floating bars: a thin bar for the wick (low to high), a wide one for the body (open to close).
+    const colors = o.bars.map((b) => css(b.c >= b.o ? '--up' : '--down'));
+    const bar = (label, data, extra) => ({ type: 'bar', label, data, backgroundColor: colors, borderColor: colors, grouped: false, order: 1, ...extra });
+    const opts = lineOptions('');
+    opts.scales.y.beginAtZero = false;
+    opts.plugins.legend.labels.filter = (item) => item.text !== 'Wick' && item.text !== 'Candle';
+    opts.plugins.tooltip = { filter: (item) => item.dataset.label !== 'Wick', callbacks: { label: (c) => { const b = o.bars[c.dataIndex]; return c.dataset.label === 'Candle' ? `Open ${num(b.o)}  High ${num(b.h)}  Low ${num(b.l)}  Close ${num(b.c)}` : `${c.dataset.label}: ${num(c.parsed.y)}`; } } };
+    chart('niftyChart', { type: 'bar', data: { labels: o.bars.map((b) => hhmm(b.t)), datasets: [bar('Wick', o.bars.map((b) => [b.l, b.h]), { barThickness: 1 }), bar('Candle', o.bars.map((b) => [b.o, b.c]), { barPercentage: 0.9, categoryPercentage: 1, minBarLength: 1 }), line('9 EMA', o.bars.map((b) => b.fast), css('--accent')), line('21 EMA', o.bars.map((b) => b.slow), css('--muted')), dots('Call side on', 'CE', css('--up')), dots('Put side on', 'PE', css('--down')), dots('Signal off', null, css('--warn'))] }, options: opts });
   } catch (err) {
     el.innerHTML = `<div class="panel error">Could not load options practice: ${esc(err.message)}</div>`;
   }
