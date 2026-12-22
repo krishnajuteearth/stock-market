@@ -28,7 +28,7 @@ Limits of the free plan: the service sleeps after 15 idle minutes (first load
 then takes about a minute), and its disk is wiped on every restart, so saved
 portfolios do not survive. To bring them back automatically, keep them in
 `seed.csv` (same columns as the CSV export): it is loaded whenever the app starts
-with nothing saved. Changes made on the hosted site itself are still lost on
+without a database file. Lists you delete yourself stay deleted. Changes made on the hosted site itself are still lost on
 restart; for those, move to a plan with a disk and set `DATA_DIR` to it.
 
 ## How it is put together

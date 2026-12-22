@@ -3,7 +3,7 @@
 import http from 'node:http';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getProvider } from './lib/providers/index.js';
@@ -49,7 +49,9 @@ function authorized(req) {
   return timingSafeEqual(sha(given), sha(PASSWORD));
 }
 
-const store = openStore(path.join(DATA_DIR, 'stocks.db'));
+const DB_FILE = path.join(DATA_DIR, 'stocks.db');
+const newDatabase = !existsSync(DB_FILE);
+const store = openStore(DB_FILE);
 const market = createMarket(getProvider());
 const config = () => normalizeConfig(store.get('config') || {});
 
@@ -433,10 +435,11 @@ function importCsv(text, param) {
 }
 
 // Hosts with a temporary disk (Render's free plan) start with an empty database after every
-// restart. When nothing at all is saved, load seed.csv so the holdings come back by themselves.
-if (!store.items().length) {
+// restart: load seed.csv so the holdings come back by themselves. An existing database that is
+// empty was emptied on purpose, so it stays empty.
+if (newDatabase) {
   try {
-    console.log(`Empty database: loaded ${importCsv(readFileSync(path.join(ROOT, 'seed.csv'), 'utf8')).imported} rows from seed.csv`);
+    console.log(`New database: loaded ${importCsv(readFileSync(path.join(ROOT, 'seed.csv'), 'utf8')).imported} rows from seed.csv`);
   } catch (err) {
     if (err.code !== 'ENOENT') console.error('Could not load seed.csv:', err.message);
   }
